@@ -3,7 +3,7 @@ name: rfs
 description: RFS accumulator - memcached telemetry and DCS commands
 devgroup: rf
 image: ghcr.io/infn-epics/rfs
-version: 0.1.0
+version: 0.1.1
 entrypoint: rfs_ioc.ioc:run
 protocols: [ca, pva]
 parameters:
