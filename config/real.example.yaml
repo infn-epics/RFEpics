@@ -1,0 +1,14 @@
+# Sostituire server e iocprefix. Nessuna connessione viene avviata da questo file.
+devtype: rfs
+iocname: rfs-accumulator
+iocprefix: TEST:RFS
+simulate: false
+server: memcached.example.invalid
+port: 11211
+timeout: 1.0
+poll_period: 1.0
+byte_order: big
+devices:
+  - name: RFSA1001
+    dynamic_key: RFSA1001_DYN
+    # static_key: impostare solo dopo aver verificato il nome della chiave statica

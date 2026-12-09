@@ -1,0 +1,7 @@
+devtype: rfs
+iocname: rfs-demo
+iocprefix: TEST:RFS
+simulate: true
+poll_period: 0.5
+devices:
+  - name: RFSA1001

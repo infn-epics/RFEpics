@@ -1,0 +1,25 @@
+pyioc: 1
+name: rfs
+description: RFS accumulator - memcached telemetry and DCS commands
+devgroup: rf
+image: ghcr.io/infn-epics/rfs
+version: 0.1.0
+entrypoint: rfs_ioc.ioc:run
+protocols: [ca, pva]
+parameters:
+  interfaces: {type: string, default: "0.0.0.0"}
+  log_level: {type: enum, choices: [DEBUG, INFO, WARNING, ERROR], default: INFO}
+devices:
+  multiple: true
+  prefix: "{iocprefix}:{name}:"
+  single_prefix: "{iocprefix}:"
+  parameters:
+    element: {type: enum, choices: [RFSA1001, RFSEL001, RFSPS001], description: Defaults to device name}
+    simulate: {type: bool, default: false}
+    poll_period: {type: float, default: 1.0, min: 0.1, max: 60, unit: s}
+    server: {type: host, description: Memcached server}
+    port: {type: int, default: 11211, min: 1, max: 65535}
+    timeout: {type: float, default: 1.0, min: 0.1, max: 10, unit: s}
+    static_key: {type: string, description: Exact static dataset key from site documentation}
+    dynamic_key: {type: string, description: Exact dynamic dataset key from site documentation}
+    byte_order: {type: enum, choices: [big, little], default: big, description: LabVIEW flatten byte order}

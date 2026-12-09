@@ -1,0 +1,14 @@
+LAB GUI
+.git
+.venv
+__pycache__
+.pytest_cache
+*.pdf
+docs/labview-strings
+docs/dataset-page-*.png
+config/real.yaml
+opi/wsl.properties
+*snapshot*.bin
+*.log
+.env
+.env.*

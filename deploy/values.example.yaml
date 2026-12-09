@@ -1,0 +1,21 @@
+# Esempio: costruire/pubblicare prima la propria immagine e adattare questi valori.
+iocDefaults:
+  rfs:
+    charturl: https://github.com/infn-epics/ioc-chart.git
+    devtype: rfs
+    devgroup: rf
+    image: registry.example.invalid/rfs-ioc:0.1.0
+    start: pyioc-run
+    pva: true
+    opi: rfs/RF_Accumulator.bob
+epicsConfiguration:
+  iocs:
+    rf-accumulator:
+      devtype: rfs
+      iocprefix: TEST:RFS
+      server: memcached.example.invalid
+      port: 11211
+      simulate: false
+      poll_period: 1.0
+      devices:
+        - name: RFSA1001

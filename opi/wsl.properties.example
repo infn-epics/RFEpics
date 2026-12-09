@@ -1,0 +1,5 @@
+# Replace WSL_IP with the IPv4 printed by `hostname -I` inside WSL.
+# Load via Phoebus -settings <file>; restart Phoebus after changing it.
+org.phoebus.pv/default=ca
+org.phoebus.pv.ca/addr_list=WSL_IP
+org.phoebus.pv.ca/auto_addr_list=false

@@ -1,0 +1,22 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Original reference material (kept locally, not published).
+/LAB GUI/
+/*.pdf
+/docs/labview-strings/
+/docs/dataset-page-*.png
+
+# Site-specific configuration and captured device data.
+/config/real.yaml
+/opi/wsl.properties
+/opi/*.local.properties
+/*snapshot*.bin
+*.log
+.env
+.env.*
+!.env.example
