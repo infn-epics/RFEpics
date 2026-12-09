@@ -126,9 +126,19 @@ docker run --rm --network host \
 ```
 
 Il container usa `pyioc-run` e legge `/tmp/iocconfig.yaml` secondo il framework.
-Le GUI sono incluse in `/opt/opi/rfs`. `deploy/values.example.yaml` contiene un
-esempio da adattare al registry e alla rete del sito; nessuna immagine e stata
-pubblicata. Per il launcher epik8s copiare `opi/` in `epik8s-opi/rfs/`.
+Le GUI sono incluse in `/opt/opi/rfs`.
+
+L'immagine e pubblicata su GHCR come `ghcr.io/infn-epics/rfs` (pubblica):
+la CI (`.github/workflows/ci.yml`) esegue test e build a ogni push e la
+pubblica a ogni tag `v*`, con il tag della versione e `latest`. Prima release:
+`ghcr.io/infn-epics/rfs:0.1.0`.
+
+```sh
+docker pull ghcr.io/infn-epics/rfs:0.1.0
+```
+
+`deploy/values.example.yaml` contiene un esempio da adattare alla rete del
+sito. Per il launcher epik8s le GUI sono in `epik8s-opi/rfs-opi/`.
 
 ## Sviluppo e verifica
 
