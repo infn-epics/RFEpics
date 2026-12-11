@@ -2,8 +2,11 @@
 
 IOC Python per accumulatore e anelli RF DAΦNE, basato su
 [epik8s-pyioc](https://github.com/infn-epics/epik8s-pyioc), iocmng e pythonSoftIOC.
-Le schermate Phoebus riprendono i gruppi funzionali e i nomi del VI
+Le schermate Phoebus riprendono le sezioni funzionali e le etichette del VI
 `LAB GUI/LABVIEW/RFS/memcached/console/RF_Accumulator.vi`.
+La tabella completa tra etichette LabVIEW, PV e funzioni mancanti e in
+[docs/GUI_MAPPING.md](docs/GUI_MAPPING.md). Le versioni precedenti dei display
+sono `opi/RF_Accumulator_OLD.bob` e `opi/RF_Ring_OLD.bob`.
 I VI originali, il PDF RFS dataset e le relative estrazioni non sono distribuiti
 nel repository. Configurazioni di sito e snapshot dei dati restano locali;
 sono inclusi soltanto gli esempi di configurazione.
@@ -12,10 +15,10 @@ sono inclusi soltanto gli esempi di configurazione.
 
 - Implementati decoder binari del dataset dinamico e statico, driver di lettura
   memcached, catalogo PV, simulazione e schermate `.bob`.
-- **Invio comandi DCS reali ancora da implementare**: il PDF descrive i dati, non
-  il protocollo di comando. Le scritture funzionano nel simulatore. In modalita
-  reale `CommandsEnabled=0`, i controlli GUI sono disabilitati e il driver rifiuta
-  le scritture. Nessun comando scrive nella cache.
+- Implementato invio DCS TCP di SETT/SWTC sulle PV esistenti, abilitabile con
+  `dcs_enabled`. La risposta conferma l'accodamento, non il successo hardware.
+  Nessun comando scrive nella cache. Implementate anche le sequenze RESET e RF OFF;
+  TUNE/START restano esclusi.
 - Test locali verificano decoder, errori del driver e coerenza GUI/PV.
   L'avvio dell'IOC in WSL e la lettura del dataset reale da Phoebus su Windows
   sono stati verificati dall'operatore via Channel Access, usando la porta 5074.
@@ -35,8 +38,8 @@ pyioc-run example.yaml
 ```
 
 Le PV hanno prefisso `TEST:RFS:RFSA1001:`. Il simulatore non rappresenta la
-fisica RF e non riproduce sequenze o interlock del PLC; rende verificabili le
-scritture dei singoli canali e i relativi readback.
+fisica RF o interlock del PLC; rende verificabili le scritture dei singoli
+canali, le sequenze RESET/RF OFF e i relativi readback simulati.
 
 Aprire `opi/RF_Accumulator.bob` in Phoebus con macro `P=TEST:RFS,R=RFSA1001`.
 I default sono gia nel display. Esempio da launcher Phoebus:
@@ -98,12 +101,12 @@ Catalogo completo: [docs/PVS.md](docs/PVS.md).
 
 - ADC: `<canale>` e `<canale>_Raw`, sola lettura.
 - DAC: `<canale>` (setting riportato dal DCS), `<canale>_Raw`,
-  `<canale>_SP` (richiesta operatore, al momento solo simulata).
+  `<canale>_SP` (richiesta operatore, inviata tramite SETT).
 - Digitali: `<canale>`; `C_<canale>` per i controlli, esclusi i quattro ingressi
-  di finecorsa/allarme. Direzione e semantica dei comandi devono essere
-  confermate con la specifica DCS prima di abilitare l'impianto.
+  di finecorsa/allarme. I valori 0 e 1 inviano rispettivamente SWTC OFF e ON.
 - Diagnostica: stato, console, maschere di errore, flag di sistema,
-  `Connected`, `LastError`, `LastErrorLong`, `Simulation`, `CommandsEnabled`.
+  `Connected`, `LastError`, `LastErrorLong`, `Simulation`, `CommandsEnabled`,
+  `CommandStatus`, `CommandError`, `LastCommand`, `LastCommandTime`.
 
 Le maschere U32 sono esposte come DOUBLE per conservare tutti i 32 bit,
 compreso il bit alto, senza overflow del LONG EPICS con segno.
@@ -111,10 +114,74 @@ Le unita fisiche non sono dichiarate nel PDF e non vengono inventate.
 `PhsWndwP/M` e `LowThKly/HigThKly` sono esposti come canali originali:
 non viene applicata una trasformazione centro/larghezza non ancora verificata.
 I pulsanti digitali inviano 0/1 al singolo canale: non rappresentano le
-sequenze composite START, RESET o RF OFF del VI originale.
+sequenze composite. I due pulsanti separati RESET e RF OFF nella barra
+superiore eseguono invece le sequenze seguenti, anche in simulazione:
 
-Per completare DCS servono framing, codici dei pacchetti, console/unit ID,
-formato e limiti dei parametri, acknowledgement, errori, ownership e sequenze.
+| Pulsante / PV comando | Sequenza |
+|---|---|
+| RESET / `SeqReset` | AGC OFF, RF OFF, solo anelli RfFbkOn=0, ResetPLC ON, attesa 500 ms, ResetPLC OFF |
+| RF OFF / `SeqRFOff` | AGC OFF, RF OFF, TnrMnAt OFF, solo anelli RfFbkOn=0 |
+
+Scrivere 1 alla PV comando avvia la sequenza; il framework ripristina 0
+al termine, anche su errore. I pulsanti seguono la stessa abilitazione dei
+comandi singoli. La sequenza occupa il worker del driver fino al termine:
+altre richieste dello stesso IOC restano in coda, e il polling riprende dopo
+la sequenza. Non blocca il dispatcher EPICS o le altre istanze dispositivo.
+La pausa di RESET decorre dalla risposta di accodamento a ResetPLC ON;
+non misura la durata effettiva dell'impulso sull'hardware.
+
+Al primo errore la sequenza si ferma senza ritentare o inviare i passi
+successivi. `CommandStatus` identifica sequenza e passo fallito; i passi gia
+accodati non vengono annullati. In caso di errore su ResetPLC ON/OFF lo stato
+hardware resta incerto, come per una scrittura singola. Non viene verificata
+la cancellazione degli allarmi del PLC. START e TUNE restano non implementati.
+
+### Abilitare i comandi reali
+
+La copia locale `config/real.yaml` e configurata per il Devil 601. Negli
+altri file aggiungere questi parametri (globali o per dispositivo):
+
+```yaml
+dcs_enabled: true
+dcs_server: 192.168.198.159
+dcs_port: 6342
+dcs_timeout: 3.0
+dcs_console: 190
+```
+
+Riavviare l'IOC, mantenendo le porte CA usate nell'impianto:
+
+```sh
+EPICS_CAS_SERVER_PORT=5074 EPICS_CA_SERVER_PORT=5074 pyioc-run config/real.yaml
+```
+
+Con `CommandsEnabled=1` e `Connected=1` i controlli Phoebus si abilitano.
+`CommandsEnabled` indica la configurazione, non una connessione TCP verificata;
+`Connected` continua a riferirsi alla lettura memcached. Nessun comando viene
+inviato all'avvio o durante il polling. Con `dcs_enabled: false` le scritture
+reali sono rifiutate, anche se effettuate fuori dalla GUI.
+
+Ogni scrittura apre una connessione TCP, invia una sola richiesta con framing
+big-endian (indipendente da `byte_order` della cache), legge la risposta e
+chiude la connessione. Il timeout limita lo scambio; non ci sono ritentativi
+automatici. SETT invia il valore ingegneristico: conversione DAC e limiti
+sono applicati dal Devil. Non si aggiungono prenotazioni RESV automatiche.
+
+`CommandStatus` indica `Queued; HW not verified` quando il servlet conferma
+l'accodamento. In caso di timeout o errore indica `Failed; execution unknown`:
+il comando potrebbe essere stato accodato prima del problema. `CommandError`
+conserva l'ultimo errore fino alla richiesta successiva, anche se memcached
+continua a funzionare. `LastCommand` e `CommandError` sono stringhe EPICS
+limitate a 39 byte; il log riporta comando ed errore completi.
+`LastCommandTime` e l'istante Unix dell'ultimo tentativo di invio.
+Le letture e i setpoint pubblicati tornano dal dataset, senza inventare un
+riscontro hardware sulla base della risposta TCP. La conferma di un put CA
+indica la consegna al framework, non la conclusione dello scambio DCS.
+
+I pulsanti digitali rimangono comandi espliciti ON/OFF: per TnrUp/TnrDw usare
+OFF per arrestare, e per ResetPLC usare OFF per terminare l'attivazione.
+Non sono pulsanti momentanei o sequenze RESET del pannello originale.
+RfFbkOn/KlyFbkOn degli anelli sono SETT numerici, non SWTC.
 Le evidenze recuperate dai VI sono in [docs/DCS.md](docs/DCS.md).
 
 ## Container ed epik8s
@@ -149,7 +216,8 @@ RFS_TEST_CA=1 python -m pytest tests/test_ca.py -q
 
 La verifica manuale ha confermato il formato del dataset reale e la lettura
 via CA nelle GUI Phoebus. Restano da verificare PVA, il test automatico di
-integrazione e, dopo l'implementazione, il percorso dei comandi DCS.
+integrazione e il collaudo dei comandi DCS sull'impianto. I test TCP usano
+esclusivamente un Devil fittizio su localhost.
 
 ## Diagnosi: IOC silenzioso o PV non raggiungibili da WSL
 

@@ -7,6 +7,7 @@ DAC_RING = DAC_ACC + 'Amplitud phaseFbk SlopeFbk ZeroFbk ManPhKly LowThKly HigTh
 IO_ACC = 'TnrUpLSw TnrDwLSw PLCAllar FstIntlk ErInOnOf ZMdFdbkO TnrDw ResetPLC IMPCW TnrUp AGCOnOff PhsFdbkO TnrMnAt RFOnOff'.split()
 IO_RING = 'TnrUpLSw TnrDwLSw PLCAllar FstIntlk ZMdFdbkO TnrDw ResetPLC IMPCW TnrUp AGCOnOff PhsFdbkO TnrMnAt RFOnOff ErInOnOf'.split()
 IO_INPUTS = set('TnrUpLSw TnrDwLSw PLCAllar FstIntlk'.split())
+SEQUENCES = ('SeqReset', 'SeqRFOff')
 ELEMENTS = {'RFSA1001': (ADC_ACC, DAC_ACC, IO_ACC),
             'RFSEL001': (ADC_RING, DAC_RING, IO_RING),
             'RFSPS001': (ADC_RING, DAC_RING, IO_RING)}
@@ -45,6 +46,11 @@ def channels(element='RFSA1001'):
     for name in ('OnLine', 'ByPass', 'Remote', 'Busy', 'Simulation', 'CommandsEnabled'):
         add(name, 'bool')
     add('LastReadTime')
+    for name in ('CommandStatus', 'CommandError', 'LastCommand'):
+        add(name, 'string')
+    add('LastCommandTime')
+    for name in SEQUENCES:
+        add(name, 'bool', 'cmd')
     return result
 
 
@@ -56,8 +62,8 @@ def ioc_config(element):
             item['prec'] = 3
         if ch['type'] == 'bool':
             item.update(znam='Off', onam='On')
-        if ch['access'] == 'rw':
-            item['access'] = 'rw'
+        if ch['access'] in ('rw', 'cmd'):
+            item['access'] = ch['access']
             inputs[ch['name']] = item
         else:
             outputs[ch['name']] = item

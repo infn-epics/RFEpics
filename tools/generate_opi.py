@@ -46,14 +46,25 @@ def enable_commands(obj):
     prop(rule, 'pv_name', pv('Connected'))
 
 
-def button(root, name, value, text, x, y):
-    obj = widget(root, 'action_button', name + '_' + str(value), x, y, 52, 26,
+def button(root, name, value, text, x, y, width=52):
+    obj = widget(root, 'action_button', name + '_' + str(value), x, y, width, 26,
                  pv_name=pv(name), text=text)
     action = ET.SubElement(ET.SubElement(obj, 'actions'), 'action', type='write_pv')
     prop(action, 'pv_name', pv(name))
     prop(action, 'value', value)
     prop(action, 'description', text)
     enable_commands(obj)
+
+
+def open_ring_button(root, element, text, x):
+    obj = widget(root, 'action_button', 'open_' + element, x, 24, 90, 26, text=text)
+    action = ET.SubElement(ET.SubElement(obj, 'actions'), 'action', type='open_display')
+    prop(action, 'file', 'RF_Ring.bob')
+    prop(action, 'target', 'tab')
+    prop(action, 'description', text)
+    macros = ET.SubElement(action, 'macros')
+    ET.SubElement(macros, 'macro', name='P', value='$(P)')
+    ET.SubElement(macros, 'macro', name='R', value=element)
 
 
 def panel(root, title, x, y, rows, metadata):
@@ -65,9 +76,9 @@ def panel(root, title, x, y, rows, metadata):
     label(root, 'Segnale', x + 14, y + 39, 200, 20, 11)
     label(root, 'Lettura', x + 215, y + 39, 90, 20, 11)
     label(root, 'Impostazione', x + 316, y + 39, 120, 20, 11)
-    for i, name in enumerate(rows):
+    for i, (name, caption) in enumerate(rows):
         cy = y + 63 + i * 34
-        label(root, name, x + 14, cy, 195)
+        label(root, caption, x + 14, cy, 195)
         info = metadata[name]
         kind = 'led' if info['type'] == 'bool' else 'textupdate'
         obj = widget(root, kind, name, x + 214, cy, 90 if kind == 'textupdate' else 24, 26,
@@ -91,7 +102,7 @@ def display(element, filename):
     root = ET.Element('display', version='2.0.0')
     prop(root, 'name', 'RF Ring' if is_ring else 'RF Accumulator')
     prop(root, 'width', 1420)
-    prop(root, 'height', 1160 if is_ring else 900)
+    height_node = prop(root, 'height', 0)
     color(root, 'background_color', (225, 230, 236))
     macros = ET.SubElement(root, 'macros')
     prop(macros, 'P', 'TEST:RFS')
@@ -99,27 +110,54 @@ def display(element, filename):
     header = widget(root, 'rectangle', 'header', 0, 0, 1420, 75, line_width=0)
     color(header, 'background_color', (27, 44, 62))
     label(root, 'RF / ' + ('RING' if is_ring else 'ACCUMULATOR') + '   $(R)', 20, 14, 760, 40, 25, (255, 255, 255))
+    button(root, 'SeqReset', 1, 'RESET', 1030, 24, width=160)
+    button(root, 'SeqRFOff', 1, 'RF OFF', 1220, 24, width=160)
+    if not is_ring:
+        open_ring_button(root, 'RFSEL001', 'Anello e−', 790)
+        open_ring_button(root, 'RFSPS001', 'Anello e+', 890)
     for i, name in enumerate(('Connected', 'Simulation', 'CommandsEnabled')):
         x = 20 + i * 300
         label(root, name, x, 88, 220)
         widget(root, 'led', name, x + 225, 85, 24, 24, pv_name=pv(name))
-    label(root, '0 / 1 = valore digitale; comandi disponibili solo se CommandsEnabled = 1', 20, 120, 1350, 24, 13)
+    label(root, '0 = OFF / 1 = ON; TnrUp/TnrDw: inviare OFF per arrestare. Risposta DCS = accodato, non esito HW.', 20, 120, 1350, 24, 13)
     widget(root, 'textupdate', 'DataQuality', 900, 85, 500, 28, pv_name=pv('DataQuality'))
     metadata = {c['name']: c for c in channels(element)}
     sections = [
-        ('Potenza e loop di ampiezza', 'RFFrw RFRvrsm RFLevel AGCWP RFLevRef RFLvRefA AGCGain'),
-        ('Fase cavita', 'PhaseWP PhsFdbk AbsPhsR PhsFdbkR PhsLpGn PhsWndwP PhsWndwM'),
-        ('Tuner', 'TnrWP TnrPhsSh tunerPosition TnrMnAt TnrUp TnrDw TnrUpLSw TnrDwLSw'),
-        ('Fascio e feedback modo zero', 'BeamPhs ZMdFdbk ZMdFdbkP ZMdFdbkO ErInOnOf'),
-        ('Controlli RF', 'RFOnOff AGCOnOff PhsFdbkO IMPCW ResetPLC'),
-        ('Interlock e stato', 'PLCAllar FstIntlk OnLine ByPass Remote Busy'),
+        ('RF', [('RFOnOff', 'RF ON/OFF'), ('RFLevRef', 'RF level'), ('AbsPhsR', 'RF Phase'), ('IMPCW', 'CW / IMP')]),
+        ('Amplitude loop', [('AGCOnOff', 'ON/OFF'), ('AGCGain', 'gain'), ('RFLvRefA', 'level (off)'), ('AGCWP', 'W.P.')]),
+        ('Cavity voltage', [('RFLevel', 'Voltage [kV]')]),
+        ('Klystron power', [('RFFrw', 'forward [kW]'), ('RFRvrsm', 'reverse [kW]')]),
+        ('Cavity phase', [('PhsFdbkO', 'ON/OFF'), ('PhsLpGn', 'gain'), ('PhsFdbkR', 'ref (OFF)'),
+                          ('PhaseWP', 'W.P.'), ('PhsFdbk', 'ph. detect'),
+                          ('PhsWndwP', 'WINDOW high threshold'), ('PhsWndwM', 'WINDOW low threshold')]),
+        ('TUNER', [('TnrWP', 'Tuning'), ('TnrPhsSh', 'detuning angle'), ('tunerPosition', 'position'),
+                   ('TnrMnAt', 'Man / Auto'), ('TnrUp', 'UP'), ('TnrDw', 'DOWN'),
+                   ('TnrUpLSw', 'UP limit'), ('TnrDwLSw', 'DOWN limit')]),
+        ('0-mode feedback', [('ZMdFdbkO', 'ON/OFF'), ('ZMdFdbkP', 'reference'),
+                             ('ZMdFdbk', 'W.P.'), ('BeamPhs', 'beam phase'), ('ErInOnOf', 'ErIn OnOf')]),
+        ('Allarmi', [('PLCAllar', 'INTLK'), ('FstIntlk', 'FastIntk'), ('ResetPLC', 'ResetPLC diretto')]),
+        ('Stato DCS', [('OnLine', 'OnLine'), ('ByPass', 'ByPass'), ('Remote', 'Remote'), ('Busy', 'Busy')]),
     ]
-    for i, (title, names) in enumerate(sections):
-        panel(root, title, 20 + (i % 3) * 465, 160 if i < 3 else 520, names.split(), metadata)
     if is_ring:
-        panel(root, 'Klystron', 20, 810, 'Klystron PhErrKly WpKlyFbk ManPhKly LowThKly HigThKly'.split(), metadata)
-        panel(root, 'Feedback RF', 485, 810, 'SlideFbk Amplitud phaseFbk SlopeFbk ZeroFbk RfFbkOn KlyFbkOn'.split(), metadata)
-    bottom = 1110 if is_ring else 850
+        sections += [
+            ('RF feedback', [('RfFbkOn', 'ON/OFF (0 / 5)'), ('Amplitud', 'amplitude'),
+                             ('phaseFbk', 'phase'), ('SlopeFbk', 'slope'), ('ZeroFbk', 'zero'),
+                             ('SlideFbk', 'Slide')]),
+            ('Klystron phase loop', [('KlyFbkOn', 'ON/OFF (0 / 5)'), ('ManPhKly', 'man phase'),
+                                    ('WpKlyFbk', 'W.P.'), ('PhErrKly', 'phase error'),
+                                    ('LowThKly', 'WINDOW low threshold'), ('HigThKly', 'WINDOW high threshold')]),
+            ('Klystron Ready', [('Klystron', 'Klystron value')]),
+        ]
+    row_bottom = [160, 160, 160]
+    for i, (title, rows) in enumerate(sections):
+        column = i % 3
+        row_bottom[column] += panel(root, title, 20 + column * 465, row_bottom[column], rows, metadata) + 12
+    bottom = max(row_bottom) + 18
+    height_node.text = str(bottom + 70)
+    label(root, 'Comando', 20, bottom - 30, 140)
+    widget(root, 'textupdate', 'CommandStatus', 170, bottom - 30, 300, 26, pv_name=pv('CommandStatus'))
+    widget(root, 'textupdate', 'LastCommand', 480, bottom - 30, 440, 26, pv_name=pv('LastCommand'))
+    widget(root, 'textupdate', 'CommandError', 930, bottom - 30, 470, 26, pv_name=pv('CommandError'))
     label(root, 'Ultimo errore', 20, bottom, 140)
     widget(root, 'textupdate', 'LastError', 170, bottom, 900, 28, pv_name=pv('LastError'))
     ET.indent(root)
@@ -136,7 +174,10 @@ def main():
     for c in channels('RFSEL001'):
         rows.append(f"| `{c['name']}` | {c['type']} | {c['access']} | {'tutti' if c['name'] in acc else 'anelli'} |")
     rows += ['', 'Diagnostica aggiuntiva: `Connected`, `LastError`, `LastErrorLong`, `InvalidCount`, `DataQuality` e PV standard iocmng.',
-             'Le PV RW inviano comandi solo in simulazione finche il protocollo DCS non e implementato.',
+             'Le PV RW inviano SETT/SWTC quando dcs_enabled=true; altrimenti il driver reale rifiuta le scritture.',
+             '`SeqReset` e `SeqRFOff`: scrivere 1 per avviare RESET/RF OFF; il framework ripristina 0 al termine, anche su errore.',
+             '`CommandsEnabled` indica configurazione abilitata, non connessione TCP o successo HW.',
+             '`CommandStatus`/`CommandError` conservano l\'esito fino al prossimo comando; `LastCommandTime` e Unix time della richiesta.',
              'I valori `_Raw` sono letture grezze; i DAC senza suffisso sono i setting pubblicati dal DCS.',
              '`LastReadTime` e Unix time della lettura della cache, non timestamp della misura.']
     (ROOT / 'docs' / 'PVS.md').write_text('\n'.join(rows) + '\n', encoding='utf-8')

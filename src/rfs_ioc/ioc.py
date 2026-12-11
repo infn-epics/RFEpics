@@ -10,7 +10,7 @@ import numpy as np
 from iocmng.base.task import TaskBase
 from iocmng.core.plugin_spec import PluginSpec
 
-from .driver import element_for, make_driver
+from .driver import element_for, make_driver, make_dcs
 from .catalog import ioc_config
 from .quality import QualityPublisher
 
@@ -84,6 +84,8 @@ def run(instance):
         element_for(device)
         if not device.simulate and not device.server:
             raise ValueError('server is required in real mode')
+        if not device.simulate:
+            make_dcs(device)  # Fail on invalid DCS configuration before iocInit.
     addresses = instance.interfaces.replace(",", " ").strip()
     if addresses and addresses != "0.0.0.0":
         os.environ["EPICS_CAS_INTF_ADDR_LIST"] = addresses

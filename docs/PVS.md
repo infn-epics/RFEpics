@@ -126,8 +126,17 @@ Prefisso: `$(P):$(R):`. Le unita fisiche non sono specificate nel PDF.
 | `Simulation` | bool | ro | tutti |
 | `CommandsEnabled` | bool | ro | tutti |
 | `LastReadTime` | float | ro | tutti |
+| `CommandStatus` | string | ro | tutti |
+| `CommandError` | string | ro | tutti |
+| `LastCommand` | string | ro | tutti |
+| `LastCommandTime` | float | ro | tutti |
+| `SeqReset` | bool | cmd | tutti |
+| `SeqRFOff` | bool | cmd | tutti |
 
 Diagnostica aggiuntiva: `Connected`, `LastError`, `LastErrorLong`, `InvalidCount`, `DataQuality` e PV standard iocmng.
-Le PV RW inviano comandi solo in simulazione finche il protocollo DCS non e implementato.
+Le PV RW inviano SETT/SWTC quando dcs_enabled=true; altrimenti il driver reale rifiuta le scritture.
+`SeqReset` e `SeqRFOff`: scrivere 1 per avviare RESET/RF OFF; il framework ripristina 0 al termine, anche su errore.
+`CommandsEnabled` indica configurazione abilitata, non connessione TCP o successo HW.
+`CommandStatus`/`CommandError` conservano l'esito fino al prossimo comando; `LastCommandTime` e Unix time della richiesta.
 I valori `_Raw` sono letture grezze; i DAC senza suffisso sono i setting pubblicati dal DCS.
 `LastReadTime` e Unix time della lettura della cache, non timestamp della misura.

@@ -23,3 +23,8 @@ devices:
     static_key: {type: string, description: Exact static dataset key from site documentation}
     dynamic_key: {type: string, description: Exact dynamic dataset key from site documentation}
     byte_order: {type: enum, choices: [big, little], default: big, description: LabVIEW flatten byte order}
+    dcs_enabled: {type: bool, default: false, description: Enable real SETT/SWTC writes}
+    dcs_server: {type: host, description: "Devil TCP server, required when dcs_enabled"}
+    dcs_port: {type: int, default: 6342, min: 1, max: 65535}
+    dcs_timeout: {type: float, default: 3.0, min: 0.1, max: 10, unit: s}
+    dcs_console: {type: int, default: 190, min: 0, max: 999}

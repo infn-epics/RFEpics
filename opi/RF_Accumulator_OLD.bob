@@ -1,0 +1,2418 @@
+<?xml version='1.0' encoding='utf-8'?>
+<display version="2.0.0">
+  <name>RF Accumulator</name>
+  <width>1420</width>
+  <height>900</height>
+  <background_color>
+    <color red="225" green="230" blue="236" />
+  </background_color>
+  <macros>
+    <P>TEST:RFS</P>
+    <R>RFSA1001</R>
+  </macros>
+  <widget type="rectangle" version="2.0.0">
+    <name>header</name>
+    <x>0</x>
+    <y>0</y>
+    <width>1420</width>
+    <height>75</height>
+    <line_width>0</line_width>
+    <background_color>
+      <color red="27" green="44" blue="62" />
+    </background_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>RF / ACCUMULATOR   $(R)</name>
+    <x>20</x>
+    <y>14</y>
+    <width>760</width>
+    <height>40</height>
+    <text>RF / ACCUMULATOR   $(R)</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="25" />
+    </font>
+    <foreground_color>
+      <color red="255" green="255" blue="255" />
+    </foreground_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>SeqReset_1</name>
+    <x>1030</x>
+    <y>24</y>
+    <width>160</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):SeqReset</pv_name>
+    <text>RESET</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):SeqReset</pv_name>
+        <value>1</value>
+        <description>RESET</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>SeqRFOff_1</name>
+    <x>1220</x>
+    <y>24</y>
+    <width>160</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):SeqRFOff</pv_name>
+    <text>RF OFF</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):SeqRFOff</pv_name>
+        <value>1</value>
+        <description>RF OFF</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Connected</name>
+    <x>20</x>
+    <y>88</y>
+    <width>220</width>
+    <height>24</height>
+    <text>Connected</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>Connected</name>
+    <x>245</x>
+    <y>85</y>
+    <width>24</width>
+    <height>24</height>
+    <pv_name>$(P):$(R):Connected</pv_name>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Simulation</name>
+    <x>320</x>
+    <y>88</y>
+    <width>220</width>
+    <height>24</height>
+    <text>Simulation</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>Simulation</name>
+    <x>545</x>
+    <y>85</y>
+    <width>24</width>
+    <height>24</height>
+    <pv_name>$(P):$(R):Simulation</pv_name>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>CommandsEnabled</name>
+    <x>620</x>
+    <y>88</y>
+    <width>220</width>
+    <height>24</height>
+    <text>CommandsEnabled</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>CommandsEnabled</name>
+    <x>845</x>
+    <y>85</y>
+    <width>24</width>
+    <height>24</height>
+    <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>0 = OFF / 1 = ON; TnrUp/TnrDw: inviare OFF per arrestare. Risposta DCS = accodato, non esito HW.</name>
+    <x>20</x>
+    <y>120</y>
+    <width>1350</width>
+    <height>24</height>
+    <text>0 = OFF / 1 = ON; TnrUp/TnrDw: inviare OFF per arrestare. Risposta DCS = accodato, non esito HW.</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>DataQuality</name>
+    <x>900</x>
+    <y>85</y>
+    <width>500</width>
+    <height>28</height>
+    <pv_name>$(P):$(R):DataQuality</pv_name>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Potenza e loop di ampiezza_background</name>
+    <x>20</x>
+    <y>160</y>
+    <width>450</width>
+    <height>304</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="247" green="248" blue="250" />
+    </background_color>
+    <line_color>
+      <color red="199" green="207" blue="216" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Potenza e loop di ampiezza</name>
+    <x>34</x>
+    <y>170</y>
+    <width>400</width>
+    <height>24</height>
+    <text>Potenza e loop di ampiezza</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="18" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Segnale</name>
+    <x>34</x>
+    <y>199</y>
+    <width>200</width>
+    <height>20</height>
+    <text>Segnale</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Lettura</name>
+    <x>235</x>
+    <y>199</y>
+    <width>90</width>
+    <height>20</height>
+    <text>Lettura</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Impostazione</name>
+    <x>336</x>
+    <y>199</y>
+    <width>120</width>
+    <height>20</height>
+    <text>Impostazione</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>RFFrw</name>
+    <x>34</x>
+    <y>223</y>
+    <width>195</width>
+    <height>24</height>
+    <text>RFFrw</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>RFFrw</name>
+    <x>234</x>
+    <y>223</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFFrw</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>RFRvrsm</name>
+    <x>34</x>
+    <y>257</y>
+    <width>195</width>
+    <height>24</height>
+    <text>RFRvrsm</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>RFRvrsm</name>
+    <x>234</x>
+    <y>257</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFRvrsm</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>RFLevel</name>
+    <x>34</x>
+    <y>291</y>
+    <width>195</width>
+    <height>24</height>
+    <text>RFLevel</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>RFLevel</name>
+    <x>234</x>
+    <y>291</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFLevel</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>AGCWP</name>
+    <x>34</x>
+    <y>325</y>
+    <width>195</width>
+    <height>24</height>
+    <text>AGCWP</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>AGCWP</name>
+    <x>234</x>
+    <y>325</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):AGCWP</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>RFLevRef</name>
+    <x>34</x>
+    <y>359</y>
+    <width>195</width>
+    <height>24</height>
+    <text>RFLevRef</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>RFLevRef</name>
+    <x>234</x>
+    <y>359</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFLevRef</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>RFLevRef_SP</name>
+    <x>336</x>
+    <y>359</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFLevRef_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>RFLvRefA</name>
+    <x>34</x>
+    <y>393</y>
+    <width>195</width>
+    <height>24</height>
+    <text>RFLvRefA</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>RFLvRefA</name>
+    <x>234</x>
+    <y>393</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFLvRefA</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>RFLvRefA_SP</name>
+    <x>336</x>
+    <y>393</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFLvRefA_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>AGCGain</name>
+    <x>34</x>
+    <y>427</y>
+    <width>195</width>
+    <height>24</height>
+    <text>AGCGain</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>AGCGain</name>
+    <x>234</x>
+    <y>427</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):AGCGain</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>AGCGain_SP</name>
+    <x>336</x>
+    <y>427</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):AGCGain_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Fase cavita_background</name>
+    <x>485</x>
+    <y>160</y>
+    <width>450</width>
+    <height>304</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="247" green="248" blue="250" />
+    </background_color>
+    <line_color>
+      <color red="199" green="207" blue="216" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Fase cavita</name>
+    <x>499</x>
+    <y>170</y>
+    <width>400</width>
+    <height>24</height>
+    <text>Fase cavita</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="18" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Segnale</name>
+    <x>499</x>
+    <y>199</y>
+    <width>200</width>
+    <height>20</height>
+    <text>Segnale</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Lettura</name>
+    <x>700</x>
+    <y>199</y>
+    <width>90</width>
+    <height>20</height>
+    <text>Lettura</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Impostazione</name>
+    <x>801</x>
+    <y>199</y>
+    <width>120</width>
+    <height>20</height>
+    <text>Impostazione</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PhaseWP</name>
+    <x>499</x>
+    <y>223</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PhaseWP</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>PhaseWP</name>
+    <x>699</x>
+    <y>223</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhaseWP</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PhsFdbk</name>
+    <x>499</x>
+    <y>257</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PhsFdbk</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>PhsFdbk</name>
+    <x>699</x>
+    <y>257</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsFdbk</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>AbsPhsR</name>
+    <x>499</x>
+    <y>291</y>
+    <width>195</width>
+    <height>24</height>
+    <text>AbsPhsR</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>AbsPhsR</name>
+    <x>699</x>
+    <y>291</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):AbsPhsR</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>AbsPhsR_SP</name>
+    <x>801</x>
+    <y>291</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):AbsPhsR_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PhsFdbkR</name>
+    <x>499</x>
+    <y>325</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PhsFdbkR</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>PhsFdbkR</name>
+    <x>699</x>
+    <y>325</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsFdbkR</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>PhsFdbkR_SP</name>
+    <x>801</x>
+    <y>325</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsFdbkR_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PhsLpGn</name>
+    <x>499</x>
+    <y>359</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PhsLpGn</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>PhsLpGn</name>
+    <x>699</x>
+    <y>359</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsLpGn</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>PhsLpGn_SP</name>
+    <x>801</x>
+    <y>359</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsLpGn_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PhsWndwP</name>
+    <x>499</x>
+    <y>393</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PhsWndwP</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>PhsWndwP</name>
+    <x>699</x>
+    <y>393</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsWndwP</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>PhsWndwP_SP</name>
+    <x>801</x>
+    <y>393</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsWndwP_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PhsWndwM</name>
+    <x>499</x>
+    <y>427</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PhsWndwM</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>PhsWndwM</name>
+    <x>699</x>
+    <y>427</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsWndwM</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>PhsWndwM_SP</name>
+    <x>801</x>
+    <y>427</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsWndwM_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Tuner_background</name>
+    <x>950</x>
+    <y>160</y>
+    <width>450</width>
+    <height>338</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="247" green="248" blue="250" />
+    </background_color>
+    <line_color>
+      <color red="199" green="207" blue="216" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Tuner</name>
+    <x>964</x>
+    <y>170</y>
+    <width>400</width>
+    <height>24</height>
+    <text>Tuner</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="18" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Segnale</name>
+    <x>964</x>
+    <y>199</y>
+    <width>200</width>
+    <height>20</height>
+    <text>Segnale</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Lettura</name>
+    <x>1165</x>
+    <y>199</y>
+    <width>90</width>
+    <height>20</height>
+    <text>Lettura</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Impostazione</name>
+    <x>1266</x>
+    <y>199</y>
+    <width>120</width>
+    <height>20</height>
+    <text>Impostazione</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TnrWP</name>
+    <x>964</x>
+    <y>223</y>
+    <width>195</width>
+    <height>24</height>
+    <text>TnrWP</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>TnrWP</name>
+    <x>1164</x>
+    <y>223</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrWP</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TnrPhsSh</name>
+    <x>964</x>
+    <y>257</y>
+    <width>195</width>
+    <height>24</height>
+    <text>TnrPhsSh</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>TnrPhsSh</name>
+    <x>1164</x>
+    <y>257</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrPhsSh</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>TnrPhsSh_SP</name>
+    <x>1266</x>
+    <y>257</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrPhsSh_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>tunerPosition</name>
+    <x>964</x>
+    <y>291</y>
+    <width>195</width>
+    <height>24</height>
+    <text>tunerPosition</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>tunerPosition</name>
+    <x>1164</x>
+    <y>291</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):tunerPosition</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TnrMnAt</name>
+    <x>964</x>
+    <y>325</y>
+    <width>195</width>
+    <height>24</height>
+    <text>TnrMnAt</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>TnrMnAt</name>
+    <x>1164</x>
+    <y>325</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrMnAt</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_TnrMnAt_0</name>
+    <x>1266</x>
+    <y>325</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_TnrMnAt</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_TnrMnAt</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_TnrMnAt_1</name>
+    <x>1326</x>
+    <y>325</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_TnrMnAt</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_TnrMnAt</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TnrUp</name>
+    <x>964</x>
+    <y>359</y>
+    <width>195</width>
+    <height>24</height>
+    <text>TnrUp</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>TnrUp</name>
+    <x>1164</x>
+    <y>359</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrUp</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_TnrUp_0</name>
+    <x>1266</x>
+    <y>359</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_TnrUp</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_TnrUp</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_TnrUp_1</name>
+    <x>1326</x>
+    <y>359</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_TnrUp</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_TnrUp</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TnrDw</name>
+    <x>964</x>
+    <y>393</y>
+    <width>195</width>
+    <height>24</height>
+    <text>TnrDw</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>TnrDw</name>
+    <x>1164</x>
+    <y>393</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrDw</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_TnrDw_0</name>
+    <x>1266</x>
+    <y>393</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_TnrDw</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_TnrDw</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_TnrDw_1</name>
+    <x>1326</x>
+    <y>393</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_TnrDw</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_TnrDw</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TnrUpLSw</name>
+    <x>964</x>
+    <y>427</y>
+    <width>195</width>
+    <height>24</height>
+    <text>TnrUpLSw</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>TnrUpLSw</name>
+    <x>1164</x>
+    <y>427</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrUpLSw</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TnrDwLSw</name>
+    <x>964</x>
+    <y>461</y>
+    <width>195</width>
+    <height>24</height>
+    <text>TnrDwLSw</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>TnrDwLSw</name>
+    <x>1164</x>
+    <y>461</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):TnrDwLSw</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Fascio e feedback modo zero_background</name>
+    <x>20</x>
+    <y>520</y>
+    <width>450</width>
+    <height>236</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="247" green="248" blue="250" />
+    </background_color>
+    <line_color>
+      <color red="199" green="207" blue="216" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Fascio e feedback modo zero</name>
+    <x>34</x>
+    <y>530</y>
+    <width>400</width>
+    <height>24</height>
+    <text>Fascio e feedback modo zero</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="18" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Segnale</name>
+    <x>34</x>
+    <y>559</y>
+    <width>200</width>
+    <height>20</height>
+    <text>Segnale</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Lettura</name>
+    <x>235</x>
+    <y>559</y>
+    <width>90</width>
+    <height>20</height>
+    <text>Lettura</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Impostazione</name>
+    <x>336</x>
+    <y>559</y>
+    <width>120</width>
+    <height>20</height>
+    <text>Impostazione</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>BeamPhs</name>
+    <x>34</x>
+    <y>583</y>
+    <width>195</width>
+    <height>24</height>
+    <text>BeamPhs</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>BeamPhs</name>
+    <x>234</x>
+    <y>583</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):BeamPhs</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>ZMdFdbk</name>
+    <x>34</x>
+    <y>617</y>
+    <width>195</width>
+    <height>24</height>
+    <text>ZMdFdbk</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>ZMdFdbk</name>
+    <x>234</x>
+    <y>617</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):ZMdFdbk</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>ZMdFdbkP</name>
+    <x>34</x>
+    <y>651</y>
+    <width>195</width>
+    <height>24</height>
+    <text>ZMdFdbkP</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>ZMdFdbkP</name>
+    <x>234</x>
+    <y>651</y>
+    <width>90</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):ZMdFdbkP</pv_name>
+    <precision>3</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>ZMdFdbkP_SP</name>
+    <x>336</x>
+    <y>651</y>
+    <width>116</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):ZMdFdbkP_SP</pv_name>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>ZMdFdbkO</name>
+    <x>34</x>
+    <y>685</y>
+    <width>195</width>
+    <height>24</height>
+    <text>ZMdFdbkO</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>ZMdFdbkO</name>
+    <x>234</x>
+    <y>685</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):ZMdFdbkO</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_ZMdFdbkO_0</name>
+    <x>336</x>
+    <y>685</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_ZMdFdbkO</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_ZMdFdbkO</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_ZMdFdbkO_1</name>
+    <x>396</x>
+    <y>685</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_ZMdFdbkO</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_ZMdFdbkO</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>ErInOnOf</name>
+    <x>34</x>
+    <y>719</y>
+    <width>195</width>
+    <height>24</height>
+    <text>ErInOnOf</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>ErInOnOf</name>
+    <x>234</x>
+    <y>719</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):ErInOnOf</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_ErInOnOf_0</name>
+    <x>336</x>
+    <y>719</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_ErInOnOf</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_ErInOnOf</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_ErInOnOf_1</name>
+    <x>396</x>
+    <y>719</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_ErInOnOf</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_ErInOnOf</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Controlli RF_background</name>
+    <x>485</x>
+    <y>520</y>
+    <width>450</width>
+    <height>236</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="247" green="248" blue="250" />
+    </background_color>
+    <line_color>
+      <color red="199" green="207" blue="216" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Controlli RF</name>
+    <x>499</x>
+    <y>530</y>
+    <width>400</width>
+    <height>24</height>
+    <text>Controlli RF</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="18" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Segnale</name>
+    <x>499</x>
+    <y>559</y>
+    <width>200</width>
+    <height>20</height>
+    <text>Segnale</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Lettura</name>
+    <x>700</x>
+    <y>559</y>
+    <width>90</width>
+    <height>20</height>
+    <text>Lettura</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Impostazione</name>
+    <x>801</x>
+    <y>559</y>
+    <width>120</width>
+    <height>20</height>
+    <text>Impostazione</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>RFOnOff</name>
+    <x>499</x>
+    <y>583</y>
+    <width>195</width>
+    <height>24</height>
+    <text>RFOnOff</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>RFOnOff</name>
+    <x>699</x>
+    <y>583</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):RFOnOff</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_RFOnOff_0</name>
+    <x>801</x>
+    <y>583</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_RFOnOff</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_RFOnOff</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_RFOnOff_1</name>
+    <x>861</x>
+    <y>583</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_RFOnOff</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_RFOnOff</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>AGCOnOff</name>
+    <x>499</x>
+    <y>617</y>
+    <width>195</width>
+    <height>24</height>
+    <text>AGCOnOff</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>AGCOnOff</name>
+    <x>699</x>
+    <y>617</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):AGCOnOff</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_AGCOnOff_0</name>
+    <x>801</x>
+    <y>617</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_AGCOnOff</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_AGCOnOff</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_AGCOnOff_1</name>
+    <x>861</x>
+    <y>617</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_AGCOnOff</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_AGCOnOff</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PhsFdbkO</name>
+    <x>499</x>
+    <y>651</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PhsFdbkO</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>PhsFdbkO</name>
+    <x>699</x>
+    <y>651</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PhsFdbkO</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_PhsFdbkO_0</name>
+    <x>801</x>
+    <y>651</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_PhsFdbkO</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_PhsFdbkO</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_PhsFdbkO_1</name>
+    <x>861</x>
+    <y>651</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_PhsFdbkO</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_PhsFdbkO</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>IMPCW</name>
+    <x>499</x>
+    <y>685</y>
+    <width>195</width>
+    <height>24</height>
+    <text>IMPCW</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>IMPCW</name>
+    <x>699</x>
+    <y>685</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):IMPCW</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_IMPCW_0</name>
+    <x>801</x>
+    <y>685</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_IMPCW</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_IMPCW</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_IMPCW_1</name>
+    <x>861</x>
+    <y>685</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_IMPCW</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_IMPCW</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>ResetPLC</name>
+    <x>499</x>
+    <y>719</y>
+    <width>195</width>
+    <height>24</height>
+    <text>ResetPLC</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>ResetPLC</name>
+    <x>699</x>
+    <y>719</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):ResetPLC</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_ResetPLC_0</name>
+    <x>801</x>
+    <y>719</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_ResetPLC</pv_name>
+    <text>0</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_ResetPLC</pv_name>
+        <value>0</value>
+        <description>0</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>C_ResetPLC_1</name>
+    <x>861</x>
+    <y>719</y>
+    <width>52</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):C_ResetPLC</pv_name>
+    <text>1</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):C_ResetPLC</pv_name>
+        <value>1</value>
+        <description>1</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Interlock e stato_background</name>
+    <x>950</x>
+    <y>520</y>
+    <width>450</width>
+    <height>270</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="247" green="248" blue="250" />
+    </background_color>
+    <line_color>
+      <color red="199" green="207" blue="216" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Interlock e stato</name>
+    <x>964</x>
+    <y>530</y>
+    <width>400</width>
+    <height>24</height>
+    <text>Interlock e stato</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="18" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Segnale</name>
+    <x>964</x>
+    <y>559</y>
+    <width>200</width>
+    <height>20</height>
+    <text>Segnale</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Lettura</name>
+    <x>1165</x>
+    <y>559</y>
+    <width>90</width>
+    <height>20</height>
+    <text>Lettura</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Impostazione</name>
+    <x>1266</x>
+    <y>559</y>
+    <width>120</width>
+    <height>20</height>
+    <text>Impostazione</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>PLCAllar</name>
+    <x>964</x>
+    <y>583</y>
+    <width>195</width>
+    <height>24</height>
+    <text>PLCAllar</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>PLCAllar</name>
+    <x>1164</x>
+    <y>583</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):PLCAllar</pv_name>
+    <on_color>
+      <color red="220" green="49" blue="49" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>FstIntlk</name>
+    <x>964</x>
+    <y>617</y>
+    <width>195</width>
+    <height>24</height>
+    <text>FstIntlk</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>FstIntlk</name>
+    <x>1164</x>
+    <y>617</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):FstIntlk</pv_name>
+    <on_color>
+      <color red="220" green="49" blue="49" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>OnLine</name>
+    <x>964</x>
+    <y>651</y>
+    <width>195</width>
+    <height>24</height>
+    <text>OnLine</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>OnLine</name>
+    <x>1164</x>
+    <y>651</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):OnLine</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>ByPass</name>
+    <x>964</x>
+    <y>685</y>
+    <width>195</width>
+    <height>24</height>
+    <text>ByPass</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>ByPass</name>
+    <x>1164</x>
+    <y>685</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):ByPass</pv_name>
+    <on_color>
+      <color red="220" green="49" blue="49" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Remote</name>
+    <x>964</x>
+    <y>719</y>
+    <width>195</width>
+    <height>24</height>
+    <text>Remote</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>Remote</name>
+    <x>1164</x>
+    <y>719</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):Remote</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Busy</name>
+    <x>964</x>
+    <y>753</y>
+    <width>195</width>
+    <height>24</height>
+    <text>Busy</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>Busy</name>
+    <x>1164</x>
+    <y>753</y>
+    <width>24</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):Busy</pv_name>
+    <on_color>
+      <color red="33" green="164" blue="92" />
+    </on_color>
+    <off_color>
+      <color red="190" green="196" blue="203" />
+    </off_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Comando</name>
+    <x>20</x>
+    <y>820</y>
+    <width>140</width>
+    <height>24</height>
+    <text>Comando</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>CommandStatus</name>
+    <x>170</x>
+    <y>820</y>
+    <width>300</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):CommandStatus</pv_name>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>LastCommand</name>
+    <x>480</x>
+    <y>820</y>
+    <width>440</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):LastCommand</pv_name>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>CommandError</name>
+    <x>930</x>
+    <y>820</y>
+    <width>470</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):CommandError</pv_name>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Ultimo errore</name>
+    <x>20</x>
+    <y>850</y>
+    <width>140</width>
+    <height>24</height>
+    <text>Ultimo errore</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>LastError</name>
+    <x>170</x>
+    <y>850</y>
+    <width>900</width>
+    <height>28</height>
+    <pv_name>$(P):$(R):LastError</pv_name>
+  </widget>
+</display>

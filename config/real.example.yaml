@@ -8,6 +8,11 @@ port: 11211
 timeout: 1.0
 poll_period: 1.0
 byte_order: big
+dcs_enabled: false
+dcs_server: devil.example.invalid
+dcs_port: 6342
+dcs_timeout: 3.0
+dcs_console: 190
 devices:
   - name: RFSA1001
     dynamic_key: RFSA1001_DYN

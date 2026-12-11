@@ -19,12 +19,20 @@ def test_all_display_pvs_exist_and_writes_are_gated(filename, element):
     for widget in display.iter('widget'):
         if widget.attrib['type'] not in ('action_button', 'textentry'):
             continue
+        if widget.findtext('pv_name') is None:
+            assert widget.find('actions/action[@type="open_display"]') is not None
+            continue
         name = widget.findtext('pv_name').removeprefix('$(P):$(R):')
-        assert catalog[name]['access'] == 'rw'
+        assert catalog[name]['access'] in ('rw', 'cmd')
         assert widget.findtext('enabled') == 'false'
         assert widget.find("rules/rule[@prop_id='enabled']") is not None
     config = ioc_config(element)
-    assert set(config['arguments']['inputs']) == {n for n, c in catalog.items() if c['access'] == 'rw'}
+    assert set(config['arguments']['inputs']) == {n for n, c in catalog.items() if c['access'] in ('rw', 'cmd')}
+    for name, title in [('SeqReset', 'RESET'), ('SeqRFOff', 'RF OFF')]:
+        assert config['arguments']['inputs'][name]['access'] == 'cmd'
+        button = display.find(f".//widget[name='{name}_1']")
+        assert button.findtext('text') == title
+        assert button.findtext('actions/action/value') == '1'
 
 
 def test_accumulator_has_no_ring_only_channels():
