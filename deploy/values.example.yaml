@@ -1,13 +1,13 @@
-# Esempio: costruire/pubblicare prima la propria immagine e adattare questi valori.
+# Esempio: adattare server e iocprefix al sito.
 iocDefaults:
   rfs:
     charturl: https://github.com/infn-epics/ioc-chart.git
     devtype: rfs
     devgroup: rf
-    image: registry.example.invalid/rfs-ioc:0.1.0
+    image: ghcr.io/infn-epics/rfs:0.1.0
     start: pyioc-run
     pva: true
-    opi: rfs/RF_Accumulator.bob
+    opi: rfs-opi/RF_Accumulator.bob
 epicsConfiguration:
   iocs:
     rf-accumulator:
