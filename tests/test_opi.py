@@ -28,11 +28,14 @@ def test_all_display_pvs_exist_and_writes_are_gated(filename, element):
         assert widget.find("rules/rule[@prop_id='enabled']") is not None
     config = ioc_config(element)
     assert set(config['arguments']['inputs']) == {n for n, c in catalog.items() if c['access'] in ('rw', 'cmd')}
-    for name, title in [('SeqReset', 'RESET'), ('SeqRFOff', 'RF OFF')]:
+    for name, title in [('SeqReset', 'RESET'), ('SeqRFOff', 'RF OFF'), ('SeqStart', 'START')]:
         assert config['arguments']['inputs'][name]['access'] == 'cmd'
         button = display.find(f".//widget[name='{name}_1']")
         assert button.findtext('text') == title
         assert button.findtext('actions/action/value') == '1'
+    for value in (0, 1):
+        toggle = display.find(f".//widget[name='StartUseTune_{value}']")
+        assert toggle.findtext('actions/action/value') == str(value)
 
 
 def test_accumulator_has_no_ring_only_channels():

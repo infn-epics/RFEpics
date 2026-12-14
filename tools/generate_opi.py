@@ -40,10 +40,12 @@ def pv(name):
 def enable_commands(obj):
     prop(obj, 'enabled', 'false')
     rule = ET.SubElement(ET.SubElement(obj, 'rules'), 'rule', name='Commands available', prop_id='enabled', out_exp='false')
-    for expression, value in [('pv0 == 1 && pv1 == 1', 'true'), ('pv0 != 1 || pv1 != 1', 'false')]:
+    for expression, value in [('pv0 == 1 && pv1 == 1 && pv2 == 0', 'true'),
+                              ('pv0 != 1 || pv1 != 1 || pv2 != 0', 'false')]:
         prop(ET.SubElement(rule, 'exp', bool_exp=expression), 'value', value)
     prop(rule, 'pv_name', pv('CommandsEnabled'))
     prop(rule, 'pv_name', pv('Connected'))
+    prop(rule, 'pv_name', pv('StartBusy'))
 
 
 def button(root, name, value, text, x, y, width=52):
@@ -63,8 +65,8 @@ def open_ring_button(root, element, text, x):
     prop(action, 'target', 'tab')
     prop(action, 'description', text)
     macros = ET.SubElement(action, 'macros')
-    ET.SubElement(macros, 'macro', name='P', value='$(P)')
-    ET.SubElement(macros, 'macro', name='R', value=element)
+    prop(macros, 'P', '$(P)')
+    prop(macros, 'R', element)
 
 
 def panel(root, title, x, y, rows, metadata):
@@ -104,12 +106,10 @@ def display(element, filename):
     prop(root, 'width', 1420)
     height_node = prop(root, 'height', 0)
     color(root, 'background_color', (225, 230, 236))
-    macros = ET.SubElement(root, 'macros')
-    prop(macros, 'P', 'TEST:RFS')
-    prop(macros, 'R', element)
     header = widget(root, 'rectangle', 'header', 0, 0, 1420, 75, line_width=0)
     color(header, 'background_color', (27, 44, 62))
-    label(root, 'RF / ' + ('RING' if is_ring else 'ACCUMULATOR') + '   $(R)', 20, 14, 760, 40, 25, (255, 255, 255))
+    label(root, 'RF / ' + ('RING' if is_ring else 'ACCUMULATOR') + '   $(R)', 20, 14, 580, 40, 25, (255, 255, 255))
+    button(root, 'SeqStart', 1, 'START', 610, 24, width=150)
     button(root, 'SeqReset', 1, 'RESET', 1030, 24, width=160)
     button(root, 'SeqRFOff', 1, 'RF OFF', 1220, 24, width=160)
     if not is_ring:
@@ -121,6 +121,14 @@ def display(element, filename):
         widget(root, 'led', name, x + 225, 85, 24, 24, pv_name=pv(name))
     label(root, '0 = OFF / 1 = ON; TnrUp/TnrDw: inviare OFF per arrestare. Risposta DCS = accodato, non esito HW.', 20, 120, 1350, 24, 13)
     widget(root, 'textupdate', 'DataQuality', 900, 85, 500, 28, pv_name=pv('DataQuality'))
+    label(root, 'START include TUNE', 20, 158, 170)
+    widget(root, 'led', 'StartUseTune', 195, 158, 24, 24, pv_name=pv('StartUseTune'))
+    button(root, 'StartUseTune', 0, 'Escludi TUNE', 235, 155, width=140)
+    button(root, 'StartUseTune', 1, 'Includi TUNE', 390, 155, width=140)
+    label(root, 'START:', 570, 158, 80)
+    widget(root, 'textupdate', 'StartState', 650, 155, 360, 28, pv_name=pv('StartState'))
+    label(root, 'TUNE ultimo START', 1070, 158, 200)
+    widget(root, 'led', 'StartTuneUsed', 1290, 158, 24, 24, pv_name=pv('StartTuneUsed'))
     metadata = {c['name']: c for c in channels(element)}
     sections = [
         ('RF', [('RFOnOff', 'RF ON/OFF'), ('RFLevRef', 'RF level'), ('AbsPhsR', 'RF Phase'), ('IMPCW', 'CW / IMP')]),
@@ -148,7 +156,7 @@ def display(element, filename):
                                     ('LowThKly', 'WINDOW low threshold'), ('HigThKly', 'WINDOW high threshold')]),
             ('Klystron Ready', [('Klystron', 'Klystron value')]),
         ]
-    row_bottom = [160, 160, 160]
+    row_bottom = [205, 205, 205]
     for i, (title, rows) in enumerate(sections):
         column = i % 3
         row_bottom[column] += panel(root, title, 20 + column * 465, row_bottom[column], rows, metadata) + 12
@@ -176,6 +184,8 @@ def main():
     rows += ['', 'Diagnostica aggiuntiva: `Connected`, `LastError`, `LastErrorLong`, `InvalidCount`, `DataQuality` e PV standard iocmng.',
              'Le PV RW inviano SETT/SWTC quando dcs_enabled=true; altrimenti il driver reale rifiuta le scritture.',
              '`SeqReset` e `SeqRFOff`: scrivere 1 per avviare RESET/RF OFF; il framework ripristina 0 al termine, anche su errore.',
+             '`SeqStart`: avvia START; `StartUseTune` (0/1) seleziona TUNE per la prossima esecuzione. Default true da start_use_tune.',
+             '`StartState`, `StartBusy` e `StartTuneUsed` indicano passo corrente, esecuzione in corso e opzione acquisita all\'avvio.',
              '`CommandsEnabled` indica configurazione abilitata, non connessione TCP o successo HW.',
              '`CommandStatus`/`CommandError` conservano l\'esito fino al prossimo comando; `LastCommandTime` e Unix time della richiesta.',
              'I valori `_Raw` sono letture grezze; i DAC senza suffisso sono i setting pubblicati dal DCS.',

@@ -17,8 +17,8 @@ sono inclusi soltanto gli esempi di configurazione.
   memcached, catalogo PV, simulazione e schermate `.bob`.
 - Implementato invio DCS TCP di SETT/SWTC sulle PV esistenti, abilitabile con
   `dcs_enabled`. La risposta conferma l'accodamento, non il successo hardware.
-  Nessun comando scrive nella cache. Implementate anche le sequenze RESET e RF OFF;
-  TUNE/START restano esclusi.
+  Nessun comando scrive nella cache. Implementate le sequenze RESET, RF OFF e
+  START; TUNE e selezionabile per ogni esecuzione di START.
 - Test locali verificano decoder, errori del driver e coerenza GUI/PV.
   L'avvio dell'IOC in WSL e la lettura del dataset reale da Phoebus su Windows
   sono stati verificati dall'operatore via Channel Access, usando la porta 5074.
@@ -39,18 +39,28 @@ pyioc-run example.yaml
 
 Le PV hanno prefisso `TEST:RFS:RFSA1001:`. Il simulatore non rappresenta la
 fisica RF o interlock del PLC; rende verificabili le scritture dei singoli
-canali, le sequenze RESET/RF OFF e i relativi readback simulati.
+canali, le sequenze RESET/RF OFF/START e i relativi readback simulati.
 
-Aprire `opi/RF_Accumulator.bob` in Phoebus con macro `P=TEST:RFS,R=RFSA1001`.
-I default sono gia nel display. Esempio da launcher Phoebus:
+Aprire `opi/RF_Accumulator.bob` in Phoebus passando le macro `P` e `R`.
+`P` e il prefisso IOC e `R` il nome dell'elemento; entrambi sono richiesti.
+Esempio da launcher Phoebus:
 
 ```sh
 phoebus.sh -resource 'opi/RF_Accumulator.bob?P=TEST:RFS&R=RFSA1001'
 ```
 
-Per gli anelli usare `opi/RF_Ring.bob`, con R uguale a `RFSEL001` o `RFSPS001`
-e un corrispondente device nell'IOC. Il display accumulatore non mostra i canali
-klystron/feedback RF che il PDF documenta solo per gli anelli.
+Per aprire direttamente un anello passare `P` e `R` analogamente, con `R` uguale
+a `RFSEL001` o `RFSPS001` e un corrispondente device nell'IOC. I pulsanti
+**Anello e−** e **Anello e+** dell'accumulatore ereditano `P` e passano il nome
+di elemento appropriato come `R`.
+
+```sh
+phoebus.sh -resource 'opi/RF_Ring.bob?P=TEST:RFS&R=RFSEL001'
+phoebus.sh -resource 'opi/RF_Ring.bob?P=TEST:RFS&R=RFSPS001'
+```
+
+Il display accumulatore non mostra i canali klystron/feedback RF che il PDF
+documenta solo per gli anelli.
 
 ## Lettura reale memcached
 
@@ -134,7 +144,48 @@ Al primo errore la sequenza si ferma senza ritentare o inviare i passi
 successivi. `CommandStatus` identifica sequenza e passo fallito; i passi gia
 accodati non vengono annullati. In caso di errore su ResetPLC ON/OFF lo stato
 hardware resta incerto, come per una scrittura singola. Non viene verificata
-la cancellazione degli allarmi del PLC. START e TUNE restano non implementati.
+la cancellazione degli allarmi del PLC.
+
+### START con TUNE selezionabile
+
+Il pulsante START scrive 1 a `SeqStart`. La sequenza legge RFOnOff, AGCOnOff
+e TnrMnAt, spegne quelli accesi e attende che le tre letture siano OFF.
+Se `StartUseTune=1` invia `190 TUNE <elemento> 100000` (console configurabile),
+altrimenti salta l'invio. Attende Busy=false, invia ResetPLC ON, attende 500 ms,
+invia ResetPLC OFF e attende nuovamente Busy=false. Accende RFOnOff, attende
+5 secondi, accende AGCOnOff e TnrMnAt. Solo per gli anelli termina con SETT
+RfFbkOn=5.0. I tre canali vengono accesi anche se inizialmente erano spenti.
+
+La OPI offre i pulsanti **Includi TUNE / Escludi TUNE** e la spia `StartUseTune`.
+L'opzione e indipendente per ciascun elemento e viene acquisita all'inizio
+di START; la spia `StartTuneUsed` mostra l'opzione acquisita nell'ultima
+esecuzione. Una modifica durante START vale per la successiva richiesta.
+Non invia alcun comando DCS quando si cambia il booleano.
+
+```yaml
+start_use_tune: true
+start_wait_timeout: 30.0
+```
+
+`start_use_tune` e il valore iniziale al riavvio (default true); la modifica
+via PV non viene salvata nel file. `start_wait_timeout` limita, separatamente,
+ciascuna delle tre attese sui readback. Le attese di 500 ms e 5 s sono fisse.
+La condizione Busy=false replica il LabVIEW: non richiede una precedente
+transizione a true. Anche saltando TUNE si mantiene il controllo Busy=false.
+
+Durante START `StartBusy=1` e `StartState` mostra il passo corrente; i controlli
+di scrittura della OPI sono disabilitati. Il worker serializza le richieste
+del dispositivo; i put esterni possono restare in coda fino a fine sequenza.
+START effettua e pubblica letture memcached durante le attese, mentre gli altri
+dispositivi continuano a lavorare con i propri worker. Le letture non includono
+un timestamp del produttore: vale il limite di freschezza descritto sopra.
+
+Al primo errore TCP, lettura invalida o timeout, START si ferma e indica il
+passo fallito in `StartState` e il dettaglio in `CommandError`/log. Non ritenta
+e non annulla i passi gia inviati. All'uscita `StartBusy` e `SeqStart` tornano
+a 0 anche su errore; la chiusura dell'IOC interrompe le attese ed evita i passi
+successivi. Il completamento della sequenza non verifica l'esito hardware
+di TUNE o l'accensione finale. Non esiste una PV per inviare TUNE da solo.
 
 ### Abilitare i comandi reali
 

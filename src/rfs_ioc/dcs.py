@@ -34,7 +34,14 @@ def command_text(element, name, value, console=190):
         argument = 'ON' if value else 'OFF'
     else:
         raise PermissionError(f'{name} is not a writable DCS channel')
-    return f'{console} {service} {element} {channel:8s},{argument}'
+    return f'{console:03d} {service} {element} {channel:8s},{argument}'
+
+
+def tune_text(element, console=190):
+    profile(element)
+    if not isinstance(console, int) or not 0 <= console <= 999:
+        raise ValueError('DCS console must be an integer from 0 to 999')
+    return f'{console:03d} TUNE {element} 100000'
 
 
 class DCSClient:

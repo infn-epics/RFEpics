@@ -36,7 +36,9 @@ class DeviceIOC(TaskBase):
         pass
 
     def create_driver(self):
-        return make_driver(self.device)
+        self.rfs_driver = make_driver(self.device)
+        self.rfs_driver.start.publish = self._on_driver_values
+        return self.rfs_driver
 
     def build_pvs(self):
         from softioc import builder
@@ -105,6 +107,7 @@ def run(instance):
             log.info('Building PVs: prefix=%s element=%s simulate=%s',
                      device.prefix, element_for(device), device.simulate)
             config = ioc_config(element_for(device))
+            config['arguments']['inputs']['StartUseTune']['value'] = int(getattr(device, 'start_use_tune', True))
             parameters = {**instance.params, **device.params}
             # Use our coherent demonstration driver, not iocmng's generic simulator.
             parameters["simulate"] = False
@@ -128,6 +131,10 @@ def run(instance):
             log.info('CA probe PV: %s:Connected', task.pv_prefix)
         stop.wait()
     finally:
+        for task in tasks:
+            driver = getattr(task, 'rfs_driver', None)
+            if driver is not None:
+                driver.start.stopped.set()
         for task in reversed(tasks):
             task.stop()
         pv_client.close()

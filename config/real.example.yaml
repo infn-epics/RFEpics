@@ -13,6 +13,8 @@ dcs_server: devil.example.invalid
 dcs_port: 6342
 dcs_timeout: 3.0
 dcs_console: 190
+start_use_tune: true
+start_wait_timeout: 30.0
 devices:
   - name: RFSA1001
     dynamic_key: RFSA1001_DYN

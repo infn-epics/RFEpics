@@ -66,7 +66,7 @@ dalla caption.
 |---|---|---|
 | RESET (controllo LabVIEW chiamato ResetPLC) | RESET / SeqReset | Sequenza implementata: AGC OFF, RF OFF, solo anelli RfFbkOn=0, ResetPLC ON, attesa 500 ms, OFF |
 | STOP (W_stop) | RF OFF / SeqRFOff | Sequenza implementata: AGC OFF, RF OFF, TnrMnAt OFF, solo anelli RfFbkOn=0 |
-| START | Nessun pulsante | Non implementato; dipende anche da TUNE |
+| START | START / SeqStart | Implementato; StartUseTune permette di includere/escludere TUNE 100000 per l'elemento selezionato |
 | Impulso ResetPLC dentro RESET | ResetPLC / C_ResetPLC, pulsanti 0/1 | Controllo diretto aggiuntivo; NON equivale al RESET originale |
 | MORE / LESS | Tutte le sezioni del display visibili | Espansione/riduzione non riprodotta |
 | Menu RF_Cavity / selezione elemento | Macro P/R e display accumulatore/anelli | Selezione interattiva non riprodotta |
@@ -113,6 +113,6 @@ RFSA1001: non sono semplicemente righe dimenticate nel display accumulatore.
   Non e una conferma dell'esito hardware, ne la replica di un eventuale
   proseguimento della coda eventi LabVIEW dopo un errore.
 
-Le mancanze operative principali sono START/TUNE, finestre centro/larghezza,
+Le mancanze operative principali sono finestre centro/larghezza,
 gestione momentanea UP/DOWN, Load/Save e alcune presentazioni/abilitazioni
 originali. WpKlyFbk e ora visualizzata nel display degli anelli.

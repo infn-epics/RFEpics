@@ -694,3 +694,47 @@ ramo di errore di deserializzazione, non una normale scrittura della struttura.
 L'effettiva segnalazione sul Devil non e stata osservata durante questa analisi.
 La spiegazione storica della rimozione intenzionale di TUNE resta un'ipotesi;
 il comportamento ora individuato e il ripiego su PUTT, non un no-op esplicito.
+
+## START implementato con TUNE selezionabile (2026-12-11)
+
+SeqStart e un comando del framework (1 avvia; ritorno a 0 al termine).
+StartUseTune e un booleano RW locale, indipendente per dispositivo: default
+true, inizializzabile tramite start_use_tune. Viene acquisito all'inizio della
+sequenza e mostrato in StartTuneUsed. La sua modifica non invia comandi DCS
+ed e mantenuta fino al riavvio del processo, non salvata nel file YAML.
+
+START legge la cache e spegne, se accesi, RFOnOff, AGCOnOff e TnrMnAt in questo
+ordine; attende che le tre letture siano OFF. Se abilitato, invia esattamente
+<console a 3 cifre> TUNE <elemento a 8 caratteri> 100000. Attende Busy=false
+anche nel percorso senza TUNE. Esegue ResetPLC ON, pausa 500 ms, ResetPLC OFF,
+attende Busy=false, RFOnOff ON, pausa 5 s, AGCOnOff ON, TnrMnAt ON; sugli anelli
+aggiunge SETT RfFbkOn,5.0. Il risultato finale non ripristina gli stati iniziali.
+
+start_wait_timeout (default 30 s) limita ciascuna attesa sui readback, letti
+a intervalli di circa 200 ms oltre al tempo della cache. Come nel LabVIEW,
+si verifica il livello Busy=false senza esigere una transizione precedente
+a true. Non si introduce una verifica del risultato hardware di TUNE.
+Il timeout di lettura memcached resta separato; una lettura in corso puo
+terminare dopo la scadenza, ma prima di avanzare viene controllato il termine.
+
+StartState e StartBusy sono pubblicati durante l'esecuzione; il callback IOC
+pubblica anche la telemetria letta nelle attese. I record comando non vengono
+inclusi negli aggiornamenti di lettura, per evitare reset prematuri del
+pulsante di avvio. Il worker serializza le richieste dello stesso dispositivo.
+La OPI disabilita le scritture durante StartBusy; le richieste CA esterne
+possono accodarsi e sono eseguite successivamente. La scelta TUNE in corso
+non cambia anche se l'opzione viene modificata dopo l'inizio.
+
+Errore TCP, errore di lettura o timeout interrompono la sequenza senza retry,
+rollback o passi successivi. Lo stato riporta la fase fallita. La chiusura
+IOC segnala l'interruzione ai driver prima di fermare i worker. Il segnale
+interrompe le pause e impedisce l'avvio dei passi successivi; gli scambi gia
+in corso restano limitati dai rispettivi timeout. Nessuna azione compensativa
+ResetPLC OFF viene inviata dopo un errore ambiguo o dopo la chiusura.
+
+Le due OPI correnti hanno START, Includi TUNE, Escludi TUNE, la spia opzione
+corrente, quella acquisita nell'ultimo START e il passo corrente. I display
+OLD sono conservati. Validazione locale: sequenze sui tre elementi con e
+senza TUNE, readback ritardati, timeout prima/dopo reset, errori TCP/cache,
+selezione indipendente e acquisita all'avvio, shutdown e simulazione.
+Nessun invio al Devil reale; collaudo operativo Phoebus/CA ancora da eseguire.

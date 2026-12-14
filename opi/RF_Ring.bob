@@ -2,14 +2,10 @@
 <display version="2.0.0">
   <name>RF Ring</name>
   <width>1420</width>
-  <height>1240</height>
+  <height>1285</height>
   <background_color>
     <color red="225" green="230" blue="236" />
   </background_color>
-  <macros>
-    <P>TEST:RFS</P>
-    <R>RFSEL001</R>
-  </macros>
   <widget type="rectangle" version="2.0.0">
     <name>header</name>
     <x>0</x>
@@ -25,7 +21,7 @@
     <name>RF / RING   $(R)</name>
     <x>20</x>
     <y>14</y>
-    <width>760</width>
+    <width>580</width>
     <height>40</height>
     <text>RF / RING   $(R)</text>
     <font>
@@ -34,6 +30,36 @@
     <foreground_color>
       <color red="255" green="255" blue="255" />
     </foreground_color>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>SeqStart_1</name>
+    <x>610</x>
+    <y>24</y>
+    <width>150</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):SeqStart</pv_name>
+    <text>START</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):SeqStart</pv_name>
+        <value>1</value>
+        <description>START</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
+      </rule>
+    </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>SeqReset_1</name>
@@ -53,14 +79,15 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
@@ -82,14 +109,15 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
@@ -181,10 +209,136 @@
     <height>28</height>
     <pv_name>$(P):$(R):DataQuality</pv_name>
   </widget>
+  <widget type="label" version="2.0.0">
+    <name>START include TUNE</name>
+    <x>20</x>
+    <y>158</y>
+    <width>170</width>
+    <height>24</height>
+    <text>START include TUNE</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>StartUseTune</name>
+    <x>195</x>
+    <y>158</y>
+    <width>24</width>
+    <height>24</height>
+    <pv_name>$(P):$(R):StartUseTune</pv_name>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>StartUseTune_0</name>
+    <x>235</x>
+    <y>155</y>
+    <width>140</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):StartUseTune</pv_name>
+    <text>Escludi TUNE</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):StartUseTune</pv_name>
+        <value>0</value>
+        <description>Escludi TUNE</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>StartUseTune_1</name>
+    <x>390</x>
+    <y>155</y>
+    <width>140</width>
+    <height>26</height>
+    <pv_name>$(P):$(R):StartUseTune</pv_name>
+    <text>Includi TUNE</text>
+    <actions>
+      <action type="write_pv">
+        <pv_name>$(P):$(R):StartUseTune</pv_name>
+        <value>1</value>
+        <description>Includi TUNE</description>
+      </action>
+    </actions>
+    <enabled>false</enabled>
+    <rules>
+      <rule name="Commands available" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
+          <value>true</value>
+        </exp>
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
+          <value>false</value>
+        </exp>
+        <pv_name>$(P):$(R):CommandsEnabled</pv_name>
+        <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
+      </rule>
+    </rules>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>START:</name>
+    <x>570</x>
+    <y>158</y>
+    <width>80</width>
+    <height>24</height>
+    <text>START:</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>StartState</name>
+    <x>650</x>
+    <y>155</y>
+    <width>360</width>
+    <height>28</height>
+    <pv_name>$(P):$(R):StartState</pv_name>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>TUNE ultimo START</name>
+    <x>1070</x>
+    <y>158</y>
+    <width>200</width>
+    <height>24</height>
+    <text>TUNE ultimo START</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="14" />
+    </font>
+    <foreground_color>
+      <color red="32" green="46" blue="60" />
+    </foreground_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>StartTuneUsed</name>
+    <x>1290</x>
+    <y>158</y>
+    <width>24</width>
+    <height>24</height>
+    <pv_name>$(P):$(R):StartTuneUsed</pv_name>
+  </widget>
   <widget type="rectangle" version="2.0.0">
     <name>RF_background</name>
     <x>20</x>
-    <y>160</y>
+    <y>205</y>
     <width>450</width>
     <height>202</height>
     <line_width>1</line_width>
@@ -198,7 +352,7 @@
   <widget type="label" version="2.0.0">
     <name>RF</name>
     <x>34</x>
-    <y>170</y>
+    <y>215</y>
     <width>400</width>
     <height>24</height>
     <text>RF</text>
@@ -212,7 +366,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>34</x>
-    <y>199</y>
+    <y>244</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -226,7 +380,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>235</x>
-    <y>199</y>
+    <y>244</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -240,7 +394,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>336</x>
-    <y>199</y>
+    <y>244</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -254,7 +408,7 @@
   <widget type="label" version="2.0.0">
     <name>RF ON/OFF</name>
     <x>34</x>
-    <y>223</y>
+    <y>268</y>
     <width>195</width>
     <height>24</height>
     <text>RF ON/OFF</text>
@@ -268,7 +422,7 @@
   <widget type="led" version="2.0.0">
     <name>RFOnOff</name>
     <x>234</x>
-    <y>223</y>
+    <y>268</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFOnOff</pv_name>
@@ -282,7 +436,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_RFOnOff_0</name>
     <x>336</x>
-    <y>223</y>
+    <y>268</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_RFOnOff</pv_name>
@@ -297,21 +451,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_RFOnOff_1</name>
     <x>396</x>
-    <y>223</y>
+    <y>268</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_RFOnOff</pv_name>
@@ -326,21 +481,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>RF level</name>
     <x>34</x>
-    <y>257</y>
+    <y>302</y>
     <width>195</width>
     <height>24</height>
     <text>RF level</text>
@@ -354,7 +510,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>RFLevRef</name>
     <x>234</x>
-    <y>257</y>
+    <y>302</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFLevRef</pv_name>
@@ -363,28 +519,29 @@
   <widget type="textentry" version="3.0.0">
     <name>RFLevRef_SP</name>
     <x>336</x>
-    <y>257</y>
+    <y>302</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFLevRef_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>RF Phase</name>
     <x>34</x>
-    <y>291</y>
+    <y>336</y>
     <width>195</width>
     <height>24</height>
     <text>RF Phase</text>
@@ -398,7 +555,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>AbsPhsR</name>
     <x>234</x>
-    <y>291</y>
+    <y>336</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):AbsPhsR</pv_name>
@@ -407,28 +564,29 @@
   <widget type="textentry" version="3.0.0">
     <name>AbsPhsR_SP</name>
     <x>336</x>
-    <y>291</y>
+    <y>336</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):AbsPhsR_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>CW / IMP</name>
     <x>34</x>
-    <y>325</y>
+    <y>370</y>
     <width>195</width>
     <height>24</height>
     <text>CW / IMP</text>
@@ -442,7 +600,7 @@
   <widget type="led" version="2.0.0">
     <name>IMPCW</name>
     <x>234</x>
-    <y>325</y>
+    <y>370</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):IMPCW</pv_name>
@@ -456,7 +614,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_IMPCW_0</name>
     <x>336</x>
-    <y>325</y>
+    <y>370</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_IMPCW</pv_name>
@@ -471,21 +629,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_IMPCW_1</name>
     <x>396</x>
-    <y>325</y>
+    <y>370</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_IMPCW</pv_name>
@@ -500,21 +659,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="rectangle" version="2.0.0">
     <name>Amplitude loop_background</name>
     <x>485</x>
-    <y>160</y>
+    <y>205</y>
     <width>450</width>
     <height>202</height>
     <line_width>1</line_width>
@@ -528,7 +688,7 @@
   <widget type="label" version="2.0.0">
     <name>Amplitude loop</name>
     <x>499</x>
-    <y>170</y>
+    <y>215</y>
     <width>400</width>
     <height>24</height>
     <text>Amplitude loop</text>
@@ -542,7 +702,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>499</x>
-    <y>199</y>
+    <y>244</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -556,7 +716,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>700</x>
-    <y>199</y>
+    <y>244</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -570,7 +730,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>801</x>
-    <y>199</y>
+    <y>244</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -584,7 +744,7 @@
   <widget type="label" version="2.0.0">
     <name>ON/OFF</name>
     <x>499</x>
-    <y>223</y>
+    <y>268</y>
     <width>195</width>
     <height>24</height>
     <text>ON/OFF</text>
@@ -598,7 +758,7 @@
   <widget type="led" version="2.0.0">
     <name>AGCOnOff</name>
     <x>699</x>
-    <y>223</y>
+    <y>268</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):AGCOnOff</pv_name>
@@ -612,7 +772,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_AGCOnOff_0</name>
     <x>801</x>
-    <y>223</y>
+    <y>268</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_AGCOnOff</pv_name>
@@ -627,21 +787,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_AGCOnOff_1</name>
     <x>861</x>
-    <y>223</y>
+    <y>268</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_AGCOnOff</pv_name>
@@ -656,21 +817,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>gain</name>
     <x>499</x>
-    <y>257</y>
+    <y>302</y>
     <width>195</width>
     <height>24</height>
     <text>gain</text>
@@ -684,7 +846,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>AGCGain</name>
     <x>699</x>
-    <y>257</y>
+    <y>302</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):AGCGain</pv_name>
@@ -693,28 +855,29 @@
   <widget type="textentry" version="3.0.0">
     <name>AGCGain_SP</name>
     <x>801</x>
-    <y>257</y>
+    <y>302</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):AGCGain_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>level (off)</name>
     <x>499</x>
-    <y>291</y>
+    <y>336</y>
     <width>195</width>
     <height>24</height>
     <text>level (off)</text>
@@ -728,7 +891,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>RFLvRefA</name>
     <x>699</x>
-    <y>291</y>
+    <y>336</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFLvRefA</pv_name>
@@ -737,28 +900,29 @@
   <widget type="textentry" version="3.0.0">
     <name>RFLvRefA_SP</name>
     <x>801</x>
-    <y>291</y>
+    <y>336</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFLvRefA_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>W.P.</name>
     <x>499</x>
-    <y>325</y>
+    <y>370</y>
     <width>195</width>
     <height>24</height>
     <text>W.P.</text>
@@ -772,7 +936,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>AGCWP</name>
     <x>699</x>
-    <y>325</y>
+    <y>370</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):AGCWP</pv_name>
@@ -781,7 +945,7 @@
   <widget type="rectangle" version="2.0.0">
     <name>Cavity voltage_background</name>
     <x>950</x>
-    <y>160</y>
+    <y>205</y>
     <width>450</width>
     <height>100</height>
     <line_width>1</line_width>
@@ -795,7 +959,7 @@
   <widget type="label" version="2.0.0">
     <name>Cavity voltage</name>
     <x>964</x>
-    <y>170</y>
+    <y>215</y>
     <width>400</width>
     <height>24</height>
     <text>Cavity voltage</text>
@@ -809,7 +973,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>964</x>
-    <y>199</y>
+    <y>244</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -823,7 +987,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>1165</x>
-    <y>199</y>
+    <y>244</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -837,7 +1001,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>1266</x>
-    <y>199</y>
+    <y>244</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -851,7 +1015,7 @@
   <widget type="label" version="2.0.0">
     <name>Voltage [kV]</name>
     <x>964</x>
-    <y>223</y>
+    <y>268</y>
     <width>195</width>
     <height>24</height>
     <text>Voltage [kV]</text>
@@ -865,7 +1029,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>RFLevel</name>
     <x>1164</x>
-    <y>223</y>
+    <y>268</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFLevel</pv_name>
@@ -874,7 +1038,7 @@
   <widget type="rectangle" version="2.0.0">
     <name>Klystron power_background</name>
     <x>20</x>
-    <y>374</y>
+    <y>419</y>
     <width>450</width>
     <height>134</height>
     <line_width>1</line_width>
@@ -888,7 +1052,7 @@
   <widget type="label" version="2.0.0">
     <name>Klystron power</name>
     <x>34</x>
-    <y>384</y>
+    <y>429</y>
     <width>400</width>
     <height>24</height>
     <text>Klystron power</text>
@@ -902,7 +1066,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>34</x>
-    <y>413</y>
+    <y>458</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -916,7 +1080,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>235</x>
-    <y>413</y>
+    <y>458</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -930,7 +1094,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>336</x>
-    <y>413</y>
+    <y>458</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -944,7 +1108,7 @@
   <widget type="label" version="2.0.0">
     <name>forward [kW]</name>
     <x>34</x>
-    <y>437</y>
+    <y>482</y>
     <width>195</width>
     <height>24</height>
     <text>forward [kW]</text>
@@ -958,7 +1122,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>RFFrw</name>
     <x>234</x>
-    <y>437</y>
+    <y>482</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFFrw</pv_name>
@@ -967,7 +1131,7 @@
   <widget type="label" version="2.0.0">
     <name>reverse [kW]</name>
     <x>34</x>
-    <y>471</y>
+    <y>516</y>
     <width>195</width>
     <height>24</height>
     <text>reverse [kW]</text>
@@ -981,7 +1145,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>RFRvrsm</name>
     <x>234</x>
-    <y>471</y>
+    <y>516</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):RFRvrsm</pv_name>
@@ -990,7 +1154,7 @@
   <widget type="rectangle" version="2.0.0">
     <name>Cavity phase_background</name>
     <x>485</x>
-    <y>374</y>
+    <y>419</y>
     <width>450</width>
     <height>304</height>
     <line_width>1</line_width>
@@ -1004,7 +1168,7 @@
   <widget type="label" version="2.0.0">
     <name>Cavity phase</name>
     <x>499</x>
-    <y>384</y>
+    <y>429</y>
     <width>400</width>
     <height>24</height>
     <text>Cavity phase</text>
@@ -1018,7 +1182,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>499</x>
-    <y>413</y>
+    <y>458</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -1032,7 +1196,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>700</x>
-    <y>413</y>
+    <y>458</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -1046,7 +1210,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>801</x>
-    <y>413</y>
+    <y>458</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -1060,7 +1224,7 @@
   <widget type="label" version="2.0.0">
     <name>ON/OFF</name>
     <x>499</x>
-    <y>437</y>
+    <y>482</y>
     <width>195</width>
     <height>24</height>
     <text>ON/OFF</text>
@@ -1074,7 +1238,7 @@
   <widget type="led" version="2.0.0">
     <name>PhsFdbkO</name>
     <x>699</x>
-    <y>437</y>
+    <y>482</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsFdbkO</pv_name>
@@ -1088,7 +1252,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_PhsFdbkO_0</name>
     <x>801</x>
-    <y>437</y>
+    <y>482</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_PhsFdbkO</pv_name>
@@ -1103,21 +1267,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_PhsFdbkO_1</name>
     <x>861</x>
-    <y>437</y>
+    <y>482</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_PhsFdbkO</pv_name>
@@ -1132,21 +1297,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>gain</name>
     <x>499</x>
-    <y>471</y>
+    <y>516</y>
     <width>195</width>
     <height>24</height>
     <text>gain</text>
@@ -1160,7 +1326,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>PhsLpGn</name>
     <x>699</x>
-    <y>471</y>
+    <y>516</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsLpGn</pv_name>
@@ -1169,28 +1335,29 @@
   <widget type="textentry" version="3.0.0">
     <name>PhsLpGn_SP</name>
     <x>801</x>
-    <y>471</y>
+    <y>516</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsLpGn_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>ref (OFF)</name>
     <x>499</x>
-    <y>505</y>
+    <y>550</y>
     <width>195</width>
     <height>24</height>
     <text>ref (OFF)</text>
@@ -1204,7 +1371,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>PhsFdbkR</name>
     <x>699</x>
-    <y>505</y>
+    <y>550</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsFdbkR</pv_name>
@@ -1213,28 +1380,29 @@
   <widget type="textentry" version="3.0.0">
     <name>PhsFdbkR_SP</name>
     <x>801</x>
-    <y>505</y>
+    <y>550</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsFdbkR_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>W.P.</name>
     <x>499</x>
-    <y>539</y>
+    <y>584</y>
     <width>195</width>
     <height>24</height>
     <text>W.P.</text>
@@ -1248,7 +1416,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>PhaseWP</name>
     <x>699</x>
-    <y>539</y>
+    <y>584</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhaseWP</pv_name>
@@ -1257,7 +1425,7 @@
   <widget type="label" version="2.0.0">
     <name>ph. detect</name>
     <x>499</x>
-    <y>573</y>
+    <y>618</y>
     <width>195</width>
     <height>24</height>
     <text>ph. detect</text>
@@ -1271,7 +1439,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>PhsFdbk</name>
     <x>699</x>
-    <y>573</y>
+    <y>618</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsFdbk</pv_name>
@@ -1280,7 +1448,7 @@
   <widget type="label" version="2.0.0">
     <name>WINDOW high threshold</name>
     <x>499</x>
-    <y>607</y>
+    <y>652</y>
     <width>195</width>
     <height>24</height>
     <text>WINDOW high threshold</text>
@@ -1294,7 +1462,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>PhsWndwP</name>
     <x>699</x>
-    <y>607</y>
+    <y>652</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsWndwP</pv_name>
@@ -1303,28 +1471,29 @@
   <widget type="textentry" version="3.0.0">
     <name>PhsWndwP_SP</name>
     <x>801</x>
-    <y>607</y>
+    <y>652</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsWndwP_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>WINDOW low threshold</name>
     <x>499</x>
-    <y>641</y>
+    <y>686</y>
     <width>195</width>
     <height>24</height>
     <text>WINDOW low threshold</text>
@@ -1338,7 +1507,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>PhsWndwM</name>
     <x>699</x>
-    <y>641</y>
+    <y>686</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsWndwM</pv_name>
@@ -1347,28 +1516,29 @@
   <widget type="textentry" version="3.0.0">
     <name>PhsWndwM_SP</name>
     <x>801</x>
-    <y>641</y>
+    <y>686</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhsWndwM_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="rectangle" version="2.0.0">
     <name>TUNER_background</name>
     <x>950</x>
-    <y>272</y>
+    <y>317</y>
     <width>450</width>
     <height>338</height>
     <line_width>1</line_width>
@@ -1382,7 +1552,7 @@
   <widget type="label" version="2.0.0">
     <name>TUNER</name>
     <x>964</x>
-    <y>282</y>
+    <y>327</y>
     <width>400</width>
     <height>24</height>
     <text>TUNER</text>
@@ -1396,7 +1566,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>964</x>
-    <y>311</y>
+    <y>356</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -1410,7 +1580,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>1165</x>
-    <y>311</y>
+    <y>356</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -1424,7 +1594,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>1266</x>
-    <y>311</y>
+    <y>356</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -1438,7 +1608,7 @@
   <widget type="label" version="2.0.0">
     <name>Tuning</name>
     <x>964</x>
-    <y>335</y>
+    <y>380</y>
     <width>195</width>
     <height>24</height>
     <text>Tuning</text>
@@ -1452,7 +1622,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>TnrWP</name>
     <x>1164</x>
-    <y>335</y>
+    <y>380</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrWP</pv_name>
@@ -1461,7 +1631,7 @@
   <widget type="label" version="2.0.0">
     <name>detuning angle</name>
     <x>964</x>
-    <y>369</y>
+    <y>414</y>
     <width>195</width>
     <height>24</height>
     <text>detuning angle</text>
@@ -1475,7 +1645,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>TnrPhsSh</name>
     <x>1164</x>
-    <y>369</y>
+    <y>414</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrPhsSh</pv_name>
@@ -1484,28 +1654,29 @@
   <widget type="textentry" version="3.0.0">
     <name>TnrPhsSh_SP</name>
     <x>1266</x>
-    <y>369</y>
+    <y>414</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrPhsSh_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>position</name>
     <x>964</x>
-    <y>403</y>
+    <y>448</y>
     <width>195</width>
     <height>24</height>
     <text>position</text>
@@ -1519,7 +1690,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>tunerPosition</name>
     <x>1164</x>
-    <y>403</y>
+    <y>448</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):tunerPosition</pv_name>
@@ -1528,7 +1699,7 @@
   <widget type="label" version="2.0.0">
     <name>Man / Auto</name>
     <x>964</x>
-    <y>437</y>
+    <y>482</y>
     <width>195</width>
     <height>24</height>
     <text>Man / Auto</text>
@@ -1542,7 +1713,7 @@
   <widget type="led" version="2.0.0">
     <name>TnrMnAt</name>
     <x>1164</x>
-    <y>437</y>
+    <y>482</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrMnAt</pv_name>
@@ -1556,7 +1727,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_TnrMnAt_0</name>
     <x>1266</x>
-    <y>437</y>
+    <y>482</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_TnrMnAt</pv_name>
@@ -1571,21 +1742,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_TnrMnAt_1</name>
     <x>1326</x>
-    <y>437</y>
+    <y>482</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_TnrMnAt</pv_name>
@@ -1600,21 +1772,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>UP</name>
     <x>964</x>
-    <y>471</y>
+    <y>516</y>
     <width>195</width>
     <height>24</height>
     <text>UP</text>
@@ -1628,7 +1801,7 @@
   <widget type="led" version="2.0.0">
     <name>TnrUp</name>
     <x>1164</x>
-    <y>471</y>
+    <y>516</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrUp</pv_name>
@@ -1642,7 +1815,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_TnrUp_0</name>
     <x>1266</x>
-    <y>471</y>
+    <y>516</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_TnrUp</pv_name>
@@ -1657,21 +1830,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_TnrUp_1</name>
     <x>1326</x>
-    <y>471</y>
+    <y>516</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_TnrUp</pv_name>
@@ -1686,21 +1860,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>DOWN</name>
     <x>964</x>
-    <y>505</y>
+    <y>550</y>
     <width>195</width>
     <height>24</height>
     <text>DOWN</text>
@@ -1714,7 +1889,7 @@
   <widget type="led" version="2.0.0">
     <name>TnrDw</name>
     <x>1164</x>
-    <y>505</y>
+    <y>550</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrDw</pv_name>
@@ -1728,7 +1903,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_TnrDw_0</name>
     <x>1266</x>
-    <y>505</y>
+    <y>550</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_TnrDw</pv_name>
@@ -1743,21 +1918,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_TnrDw_1</name>
     <x>1326</x>
-    <y>505</y>
+    <y>550</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_TnrDw</pv_name>
@@ -1772,21 +1948,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>UP limit</name>
     <x>964</x>
-    <y>539</y>
+    <y>584</y>
     <width>195</width>
     <height>24</height>
     <text>UP limit</text>
@@ -1800,7 +1977,7 @@
   <widget type="led" version="2.0.0">
     <name>TnrUpLSw</name>
     <x>1164</x>
-    <y>539</y>
+    <y>584</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrUpLSw</pv_name>
@@ -1814,7 +1991,7 @@
   <widget type="label" version="2.0.0">
     <name>DOWN limit</name>
     <x>964</x>
-    <y>573</y>
+    <y>618</y>
     <width>195</width>
     <height>24</height>
     <text>DOWN limit</text>
@@ -1828,7 +2005,7 @@
   <widget type="led" version="2.0.0">
     <name>TnrDwLSw</name>
     <x>1164</x>
-    <y>573</y>
+    <y>618</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):TnrDwLSw</pv_name>
@@ -1842,7 +2019,7 @@
   <widget type="rectangle" version="2.0.0">
     <name>0-mode feedback_background</name>
     <x>20</x>
-    <y>520</y>
+    <y>565</y>
     <width>450</width>
     <height>236</height>
     <line_width>1</line_width>
@@ -1856,7 +2033,7 @@
   <widget type="label" version="2.0.0">
     <name>0-mode feedback</name>
     <x>34</x>
-    <y>530</y>
+    <y>575</y>
     <width>400</width>
     <height>24</height>
     <text>0-mode feedback</text>
@@ -1870,7 +2047,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>34</x>
-    <y>559</y>
+    <y>604</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -1884,7 +2061,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>235</x>
-    <y>559</y>
+    <y>604</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -1898,7 +2075,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>336</x>
-    <y>559</y>
+    <y>604</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -1912,7 +2089,7 @@
   <widget type="label" version="2.0.0">
     <name>ON/OFF</name>
     <x>34</x>
-    <y>583</y>
+    <y>628</y>
     <width>195</width>
     <height>24</height>
     <text>ON/OFF</text>
@@ -1926,7 +2103,7 @@
   <widget type="led" version="2.0.0">
     <name>ZMdFdbkO</name>
     <x>234</x>
-    <y>583</y>
+    <y>628</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):ZMdFdbkO</pv_name>
@@ -1940,7 +2117,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_ZMdFdbkO_0</name>
     <x>336</x>
-    <y>583</y>
+    <y>628</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_ZMdFdbkO</pv_name>
@@ -1955,21 +2132,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_ZMdFdbkO_1</name>
     <x>396</x>
-    <y>583</y>
+    <y>628</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_ZMdFdbkO</pv_name>
@@ -1984,21 +2162,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>reference</name>
     <x>34</x>
-    <y>617</y>
+    <y>662</y>
     <width>195</width>
     <height>24</height>
     <text>reference</text>
@@ -2012,7 +2191,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>ZMdFdbkP</name>
     <x>234</x>
-    <y>617</y>
+    <y>662</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):ZMdFdbkP</pv_name>
@@ -2021,28 +2200,29 @@
   <widget type="textentry" version="3.0.0">
     <name>ZMdFdbkP_SP</name>
     <x>336</x>
-    <y>617</y>
+    <y>662</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):ZMdFdbkP_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>W.P.</name>
     <x>34</x>
-    <y>651</y>
+    <y>696</y>
     <width>195</width>
     <height>24</height>
     <text>W.P.</text>
@@ -2056,7 +2236,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>ZMdFdbk</name>
     <x>234</x>
-    <y>651</y>
+    <y>696</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):ZMdFdbk</pv_name>
@@ -2065,7 +2245,7 @@
   <widget type="label" version="2.0.0">
     <name>beam phase</name>
     <x>34</x>
-    <y>685</y>
+    <y>730</y>
     <width>195</width>
     <height>24</height>
     <text>beam phase</text>
@@ -2079,7 +2259,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>BeamPhs</name>
     <x>234</x>
-    <y>685</y>
+    <y>730</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):BeamPhs</pv_name>
@@ -2088,7 +2268,7 @@
   <widget type="label" version="2.0.0">
     <name>ErIn OnOf</name>
     <x>34</x>
-    <y>719</y>
+    <y>764</y>
     <width>195</width>
     <height>24</height>
     <text>ErIn OnOf</text>
@@ -2102,7 +2282,7 @@
   <widget type="led" version="2.0.0">
     <name>ErInOnOf</name>
     <x>234</x>
-    <y>719</y>
+    <y>764</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):ErInOnOf</pv_name>
@@ -2116,7 +2296,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_ErInOnOf_0</name>
     <x>336</x>
-    <y>719</y>
+    <y>764</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_ErInOnOf</pv_name>
@@ -2131,21 +2311,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_ErInOnOf_1</name>
     <x>396</x>
-    <y>719</y>
+    <y>764</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_ErInOnOf</pv_name>
@@ -2160,21 +2341,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="rectangle" version="2.0.0">
     <name>Allarmi_background</name>
     <x>485</x>
-    <y>690</y>
+    <y>735</y>
     <width>450</width>
     <height>168</height>
     <line_width>1</line_width>
@@ -2188,7 +2370,7 @@
   <widget type="label" version="2.0.0">
     <name>Allarmi</name>
     <x>499</x>
-    <y>700</y>
+    <y>745</y>
     <width>400</width>
     <height>24</height>
     <text>Allarmi</text>
@@ -2202,7 +2384,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>499</x>
-    <y>729</y>
+    <y>774</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -2216,7 +2398,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>700</x>
-    <y>729</y>
+    <y>774</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -2230,7 +2412,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>801</x>
-    <y>729</y>
+    <y>774</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -2244,7 +2426,7 @@
   <widget type="label" version="2.0.0">
     <name>INTLK</name>
     <x>499</x>
-    <y>753</y>
+    <y>798</y>
     <width>195</width>
     <height>24</height>
     <text>INTLK</text>
@@ -2258,7 +2440,7 @@
   <widget type="led" version="2.0.0">
     <name>PLCAllar</name>
     <x>699</x>
-    <y>753</y>
+    <y>798</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):PLCAllar</pv_name>
@@ -2272,7 +2454,7 @@
   <widget type="label" version="2.0.0">
     <name>FastIntk</name>
     <x>499</x>
-    <y>787</y>
+    <y>832</y>
     <width>195</width>
     <height>24</height>
     <text>FastIntk</text>
@@ -2286,7 +2468,7 @@
   <widget type="led" version="2.0.0">
     <name>FstIntlk</name>
     <x>699</x>
-    <y>787</y>
+    <y>832</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):FstIntlk</pv_name>
@@ -2300,7 +2482,7 @@
   <widget type="label" version="2.0.0">
     <name>ResetPLC diretto</name>
     <x>499</x>
-    <y>821</y>
+    <y>866</y>
     <width>195</width>
     <height>24</height>
     <text>ResetPLC diretto</text>
@@ -2314,7 +2496,7 @@
   <widget type="led" version="2.0.0">
     <name>ResetPLC</name>
     <x>699</x>
-    <y>821</y>
+    <y>866</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):ResetPLC</pv_name>
@@ -2328,7 +2510,7 @@
   <widget type="action_button" version="3.0.0">
     <name>C_ResetPLC_0</name>
     <x>801</x>
-    <y>821</y>
+    <y>866</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_ResetPLC</pv_name>
@@ -2343,21 +2525,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>C_ResetPLC_1</name>
     <x>861</x>
-    <y>821</y>
+    <y>866</y>
     <width>52</width>
     <height>26</height>
     <pv_name>$(P):$(R):C_ResetPLC</pv_name>
@@ -2372,21 +2555,22 @@
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="rectangle" version="2.0.0">
     <name>Stato DCS_background</name>
     <x>950</x>
-    <y>622</y>
+    <y>667</y>
     <width>450</width>
     <height>202</height>
     <line_width>1</line_width>
@@ -2400,7 +2584,7 @@
   <widget type="label" version="2.0.0">
     <name>Stato DCS</name>
     <x>964</x>
-    <y>632</y>
+    <y>677</y>
     <width>400</width>
     <height>24</height>
     <text>Stato DCS</text>
@@ -2414,7 +2598,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>964</x>
-    <y>661</y>
+    <y>706</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -2428,7 +2612,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>1165</x>
-    <y>661</y>
+    <y>706</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -2442,7 +2626,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>1266</x>
-    <y>661</y>
+    <y>706</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -2456,7 +2640,7 @@
   <widget type="label" version="2.0.0">
     <name>OnLine</name>
     <x>964</x>
-    <y>685</y>
+    <y>730</y>
     <width>195</width>
     <height>24</height>
     <text>OnLine</text>
@@ -2470,7 +2654,7 @@
   <widget type="led" version="2.0.0">
     <name>OnLine</name>
     <x>1164</x>
-    <y>685</y>
+    <y>730</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):OnLine</pv_name>
@@ -2484,7 +2668,7 @@
   <widget type="label" version="2.0.0">
     <name>ByPass</name>
     <x>964</x>
-    <y>719</y>
+    <y>764</y>
     <width>195</width>
     <height>24</height>
     <text>ByPass</text>
@@ -2498,7 +2682,7 @@
   <widget type="led" version="2.0.0">
     <name>ByPass</name>
     <x>1164</x>
-    <y>719</y>
+    <y>764</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):ByPass</pv_name>
@@ -2512,7 +2696,7 @@
   <widget type="label" version="2.0.0">
     <name>Remote</name>
     <x>964</x>
-    <y>753</y>
+    <y>798</y>
     <width>195</width>
     <height>24</height>
     <text>Remote</text>
@@ -2526,7 +2710,7 @@
   <widget type="led" version="2.0.0">
     <name>Remote</name>
     <x>1164</x>
-    <y>753</y>
+    <y>798</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):Remote</pv_name>
@@ -2540,7 +2724,7 @@
   <widget type="label" version="2.0.0">
     <name>Busy</name>
     <x>964</x>
-    <y>787</y>
+    <y>832</y>
     <width>195</width>
     <height>24</height>
     <text>Busy</text>
@@ -2554,7 +2738,7 @@
   <widget type="led" version="2.0.0">
     <name>Busy</name>
     <x>1164</x>
-    <y>787</y>
+    <y>832</y>
     <width>24</width>
     <height>26</height>
     <pv_name>$(P):$(R):Busy</pv_name>
@@ -2568,7 +2752,7 @@
   <widget type="rectangle" version="2.0.0">
     <name>RF feedback_background</name>
     <x>20</x>
-    <y>768</y>
+    <y>813</y>
     <width>450</width>
     <height>270</height>
     <line_width>1</line_width>
@@ -2582,7 +2766,7 @@
   <widget type="label" version="2.0.0">
     <name>RF feedback</name>
     <x>34</x>
-    <y>778</y>
+    <y>823</y>
     <width>400</width>
     <height>24</height>
     <text>RF feedback</text>
@@ -2596,7 +2780,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>34</x>
-    <y>807</y>
+    <y>852</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -2610,7 +2794,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>235</x>
-    <y>807</y>
+    <y>852</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -2624,7 +2808,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>336</x>
-    <y>807</y>
+    <y>852</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -2638,7 +2822,7 @@
   <widget type="label" version="2.0.0">
     <name>ON/OFF (0 / 5)</name>
     <x>34</x>
-    <y>831</y>
+    <y>876</y>
     <width>195</width>
     <height>24</height>
     <text>ON/OFF (0 / 5)</text>
@@ -2652,7 +2836,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>RfFbkOn</name>
     <x>234</x>
-    <y>831</y>
+    <y>876</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):RfFbkOn</pv_name>
@@ -2661,28 +2845,29 @@
   <widget type="textentry" version="3.0.0">
     <name>RfFbkOn_SP</name>
     <x>336</x>
-    <y>831</y>
+    <y>876</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):RfFbkOn_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>amplitude</name>
     <x>34</x>
-    <y>865</y>
+    <y>910</y>
     <width>195</width>
     <height>24</height>
     <text>amplitude</text>
@@ -2696,7 +2881,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>Amplitud</name>
     <x>234</x>
-    <y>865</y>
+    <y>910</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):Amplitud</pv_name>
@@ -2705,28 +2890,29 @@
   <widget type="textentry" version="3.0.0">
     <name>Amplitud_SP</name>
     <x>336</x>
-    <y>865</y>
+    <y>910</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):Amplitud_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>phase</name>
     <x>34</x>
-    <y>899</y>
+    <y>944</y>
     <width>195</width>
     <height>24</height>
     <text>phase</text>
@@ -2740,7 +2926,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>phaseFbk</name>
     <x>234</x>
-    <y>899</y>
+    <y>944</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):phaseFbk</pv_name>
@@ -2749,28 +2935,29 @@
   <widget type="textentry" version="3.0.0">
     <name>phaseFbk_SP</name>
     <x>336</x>
-    <y>899</y>
+    <y>944</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):phaseFbk_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>slope</name>
     <x>34</x>
-    <y>933</y>
+    <y>978</y>
     <width>195</width>
     <height>24</height>
     <text>slope</text>
@@ -2784,7 +2971,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>SlopeFbk</name>
     <x>234</x>
-    <y>933</y>
+    <y>978</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):SlopeFbk</pv_name>
@@ -2793,28 +2980,29 @@
   <widget type="textentry" version="3.0.0">
     <name>SlopeFbk_SP</name>
     <x>336</x>
-    <y>933</y>
+    <y>978</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):SlopeFbk_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>zero</name>
     <x>34</x>
-    <y>967</y>
+    <y>1012</y>
     <width>195</width>
     <height>24</height>
     <text>zero</text>
@@ -2828,7 +3016,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>ZeroFbk</name>
     <x>234</x>
-    <y>967</y>
+    <y>1012</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):ZeroFbk</pv_name>
@@ -2837,28 +3025,29 @@
   <widget type="textentry" version="3.0.0">
     <name>ZeroFbk_SP</name>
     <x>336</x>
-    <y>967</y>
+    <y>1012</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):ZeroFbk_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>Slide</name>
     <x>34</x>
-    <y>1001</y>
+    <y>1046</y>
     <width>195</width>
     <height>24</height>
     <text>Slide</text>
@@ -2872,7 +3061,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>SlideFbk</name>
     <x>234</x>
-    <y>1001</y>
+    <y>1046</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):SlideFbk</pv_name>
@@ -2881,7 +3070,7 @@
   <widget type="rectangle" version="2.0.0">
     <name>Klystron phase loop_background</name>
     <x>485</x>
-    <y>870</y>
+    <y>915</y>
     <width>450</width>
     <height>270</height>
     <line_width>1</line_width>
@@ -2895,7 +3084,7 @@
   <widget type="label" version="2.0.0">
     <name>Klystron phase loop</name>
     <x>499</x>
-    <y>880</y>
+    <y>925</y>
     <width>400</width>
     <height>24</height>
     <text>Klystron phase loop</text>
@@ -2909,7 +3098,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>499</x>
-    <y>909</y>
+    <y>954</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -2923,7 +3112,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>700</x>
-    <y>909</y>
+    <y>954</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -2937,7 +3126,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>801</x>
-    <y>909</y>
+    <y>954</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -2951,7 +3140,7 @@
   <widget type="label" version="2.0.0">
     <name>ON/OFF (0 / 5)</name>
     <x>499</x>
-    <y>933</y>
+    <y>978</y>
     <width>195</width>
     <height>24</height>
     <text>ON/OFF (0 / 5)</text>
@@ -2965,7 +3154,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>KlyFbkOn</name>
     <x>699</x>
-    <y>933</y>
+    <y>978</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):KlyFbkOn</pv_name>
@@ -2974,28 +3163,29 @@
   <widget type="textentry" version="3.0.0">
     <name>KlyFbkOn_SP</name>
     <x>801</x>
-    <y>933</y>
+    <y>978</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):KlyFbkOn_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>man phase</name>
     <x>499</x>
-    <y>967</y>
+    <y>1012</y>
     <width>195</width>
     <height>24</height>
     <text>man phase</text>
@@ -3009,7 +3199,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>ManPhKly</name>
     <x>699</x>
-    <y>967</y>
+    <y>1012</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):ManPhKly</pv_name>
@@ -3018,28 +3208,29 @@
   <widget type="textentry" version="3.0.0">
     <name>ManPhKly_SP</name>
     <x>801</x>
-    <y>967</y>
+    <y>1012</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):ManPhKly_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>W.P.</name>
     <x>499</x>
-    <y>1001</y>
+    <y>1046</y>
     <width>195</width>
     <height>24</height>
     <text>W.P.</text>
@@ -3053,7 +3244,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>WpKlyFbk</name>
     <x>699</x>
-    <y>1001</y>
+    <y>1046</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):WpKlyFbk</pv_name>
@@ -3062,7 +3253,7 @@
   <widget type="label" version="2.0.0">
     <name>phase error</name>
     <x>499</x>
-    <y>1035</y>
+    <y>1080</y>
     <width>195</width>
     <height>24</height>
     <text>phase error</text>
@@ -3076,7 +3267,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>PhErrKly</name>
     <x>699</x>
-    <y>1035</y>
+    <y>1080</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):PhErrKly</pv_name>
@@ -3085,7 +3276,7 @@
   <widget type="label" version="2.0.0">
     <name>WINDOW low threshold</name>
     <x>499</x>
-    <y>1069</y>
+    <y>1114</y>
     <width>195</width>
     <height>24</height>
     <text>WINDOW low threshold</text>
@@ -3099,7 +3290,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>LowThKly</name>
     <x>699</x>
-    <y>1069</y>
+    <y>1114</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):LowThKly</pv_name>
@@ -3108,28 +3299,29 @@
   <widget type="textentry" version="3.0.0">
     <name>LowThKly_SP</name>
     <x>801</x>
-    <y>1069</y>
+    <y>1114</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):LowThKly_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>WINDOW high threshold</name>
     <x>499</x>
-    <y>1103</y>
+    <y>1148</y>
     <width>195</width>
     <height>24</height>
     <text>WINDOW high threshold</text>
@@ -3143,7 +3335,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>HigThKly</name>
     <x>699</x>
-    <y>1103</y>
+    <y>1148</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):HigThKly</pv_name>
@@ -3152,28 +3344,29 @@
   <widget type="textentry" version="3.0.0">
     <name>HigThKly_SP</name>
     <x>801</x>
-    <y>1103</y>
+    <y>1148</y>
     <width>116</width>
     <height>26</height>
     <pv_name>$(P):$(R):HigThKly_SP</pv_name>
     <enabled>false</enabled>
     <rules>
       <rule name="Commands available" prop_id="enabled" out_exp="false">
-        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1 &amp;&amp; pv2 == 0">
           <value>true</value>
         </exp>
-        <exp bool_exp="pv0 != 1 || pv1 != 1">
+        <exp bool_exp="pv0 != 1 || pv1 != 1 || pv2 != 0">
           <value>false</value>
         </exp>
         <pv_name>$(P):$(R):CommandsEnabled</pv_name>
         <pv_name>$(P):$(R):Connected</pv_name>
+        <pv_name>$(P):$(R):StartBusy</pv_name>
       </rule>
     </rules>
   </widget>
   <widget type="rectangle" version="2.0.0">
     <name>Klystron Ready_background</name>
     <x>950</x>
-    <y>836</y>
+    <y>881</y>
     <width>450</width>
     <height>100</height>
     <line_width>1</line_width>
@@ -3187,7 +3380,7 @@
   <widget type="label" version="2.0.0">
     <name>Klystron Ready</name>
     <x>964</x>
-    <y>846</y>
+    <y>891</y>
     <width>400</width>
     <height>24</height>
     <text>Klystron Ready</text>
@@ -3201,7 +3394,7 @@
   <widget type="label" version="2.0.0">
     <name>Segnale</name>
     <x>964</x>
-    <y>875</y>
+    <y>920</y>
     <width>200</width>
     <height>20</height>
     <text>Segnale</text>
@@ -3215,7 +3408,7 @@
   <widget type="label" version="2.0.0">
     <name>Lettura</name>
     <x>1165</x>
-    <y>875</y>
+    <y>920</y>
     <width>90</width>
     <height>20</height>
     <text>Lettura</text>
@@ -3229,7 +3422,7 @@
   <widget type="label" version="2.0.0">
     <name>Impostazione</name>
     <x>1266</x>
-    <y>875</y>
+    <y>920</y>
     <width>120</width>
     <height>20</height>
     <text>Impostazione</text>
@@ -3243,7 +3436,7 @@
   <widget type="label" version="2.0.0">
     <name>Klystron value</name>
     <x>964</x>
-    <y>899</y>
+    <y>944</y>
     <width>195</width>
     <height>24</height>
     <text>Klystron value</text>
@@ -3257,7 +3450,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>Klystron</name>
     <x>1164</x>
-    <y>899</y>
+    <y>944</y>
     <width>90</width>
     <height>26</height>
     <pv_name>$(P):$(R):Klystron</pv_name>
@@ -3266,7 +3459,7 @@
   <widget type="label" version="2.0.0">
     <name>Comando</name>
     <x>20</x>
-    <y>1140</y>
+    <y>1185</y>
     <width>140</width>
     <height>24</height>
     <text>Comando</text>
@@ -3280,7 +3473,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>CommandStatus</name>
     <x>170</x>
-    <y>1140</y>
+    <y>1185</y>
     <width>300</width>
     <height>26</height>
     <pv_name>$(P):$(R):CommandStatus</pv_name>
@@ -3288,7 +3481,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>LastCommand</name>
     <x>480</x>
-    <y>1140</y>
+    <y>1185</y>
     <width>440</width>
     <height>26</height>
     <pv_name>$(P):$(R):LastCommand</pv_name>
@@ -3296,7 +3489,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>CommandError</name>
     <x>930</x>
-    <y>1140</y>
+    <y>1185</y>
     <width>470</width>
     <height>26</height>
     <pv_name>$(P):$(R):CommandError</pv_name>
@@ -3304,7 +3497,7 @@
   <widget type="label" version="2.0.0">
     <name>Ultimo errore</name>
     <x>20</x>
-    <y>1170</y>
+    <y>1215</y>
     <width>140</width>
     <height>24</height>
     <text>Ultimo errore</text>
@@ -3318,7 +3511,7 @@
   <widget type="textupdate" version="2.0.0">
     <name>LastError</name>
     <x>170</x>
-    <y>1170</y>
+    <y>1215</y>
     <width>900</width>
     <height>28</height>
     <pv_name>$(P):$(R):LastError</pv_name>

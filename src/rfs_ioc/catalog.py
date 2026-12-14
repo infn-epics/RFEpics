@@ -7,7 +7,7 @@ DAC_RING = DAC_ACC + 'Amplitud phaseFbk SlopeFbk ZeroFbk ManPhKly LowThKly HigTh
 IO_ACC = 'TnrUpLSw TnrDwLSw PLCAllar FstIntlk ErInOnOf ZMdFdbkO TnrDw ResetPLC IMPCW TnrUp AGCOnOff PhsFdbkO TnrMnAt RFOnOff'.split()
 IO_RING = 'TnrUpLSw TnrDwLSw PLCAllar FstIntlk ZMdFdbkO TnrDw ResetPLC IMPCW TnrUp AGCOnOff PhsFdbkO TnrMnAt RFOnOff ErInOnOf'.split()
 IO_INPUTS = set('TnrUpLSw TnrDwLSw PLCAllar FstIntlk'.split())
-SEQUENCES = ('SeqReset', 'SeqRFOff')
+SEQUENCES = ('SeqReset', 'SeqRFOff', 'SeqStart')
 ELEMENTS = {'RFSA1001': (ADC_ACC, DAC_ACC, IO_ACC),
             'RFSEL001': (ADC_RING, DAC_RING, IO_RING),
             'RFSPS001': (ADC_RING, DAC_RING, IO_RING)}
@@ -49,6 +49,10 @@ def channels(element='RFSA1001'):
     for name in ('CommandStatus', 'CommandError', 'LastCommand'):
         add(name, 'string')
     add('LastCommandTime')
+    add('StartUseTune', 'bool', 'rw')
+    add('StartBusy', 'bool')
+    add('StartTuneUsed', 'bool')
+    add('StartState', 'string')
     for name in SEQUENCES:
         add(name, 'bool', 'cmd')
     return result
