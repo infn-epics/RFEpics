@@ -114,8 +114,13 @@ def decode_dynamic(data, expected_element, byte_order='big'):
         ('ErrorMaskADC', 'I'), ('ErrorMaskDAC', 'I'), ('ErrorMaskIO', 'I'))}
     header.update({name: r.boolean() for name in ('OnLine', 'ByPass', 'Remote', 'Busy')})
 
-    def array(expected, numeric, field='readOut'):
+    def array(expected, numeric, field='readOut', allow_empty=False):
         count = r.count()
+        if count == 0 and allow_empty:
+            # Missing DAC telemetry is not a transport failure. NaN readbacks
+            # receive INVALID alarms; QualityPublisher excludes NaN setpoints
+            # from write echo handling and retains the operator's last request.
+            return {name: (float('nan'), float('nan')) for name in expected}
         if count != len(expected):
             raise DatasetError(f'expected {len(expected)} channels, got {count}')
         values = {}
@@ -130,7 +135,9 @@ def decode_dynamic(data, expected_element, byte_order='big'):
                             r.number(f'{name}.{field}Raw', allow_nonfinite=True)) if numeric else r.boolean()
         return values
 
-    adc, dac, digital = array(expected_adc, True), array(expected_dac, True, 'setting'), array(expected_io, False)
+    adc = array(expected_adc, True)
+    dac = array(expected_dac, True, 'setting', allow_empty=True)
+    digital = array(expected_io, False)
     tuner = r.number('tunerPosition', allow_nonfinite=True)
     r.end()
     return DynamicDataset(element, header, adc, dac, digital, tuner)

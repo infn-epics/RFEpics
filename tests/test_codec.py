@@ -133,3 +133,22 @@ def test_nonfinite_measurement_preserved_without_rejecting_packet(value):
     actual = decoded.adc['RFFrw'][0]
     assert math.isnan(actual) if math.isnan(value) else actual == value
     assert decoded.adc['BeamPhs'][0] == 0.125
+
+
+@pytest.mark.parametrize('element,offset,end', [
+    ('RFSA1001', 256, 500), ('RFSEL001', 352, 812), ('RFSPS001', 352, 812),
+])
+def test_empty_dac_keeps_other_telemetry_and_validates_tail(element, offset, end):
+    complete = packet(element)
+    empty = complete[:offset] + struct.pack('>I', 0) + complete[end:]
+    values = decode_dynamic(empty, element).values()
+    assert values['BeamPhs'] == 0.125
+    assert values['tunerPosition'] == 42.25
+    assert values['RFOnOff'] == (element == 'RFSA1001')
+    for key in ('RFLevRef', 'RFLevRef_Raw', 'RFLevRef_SP'):
+        assert math.isnan(values[key])
+    assert decode_dynamic(complete, element).values()['RFLevRef'] == 2.125
+    with pytest.raises(DatasetError):
+        decode_dynamic(empty[:-1], element)
+    with pytest.raises(DatasetError):
+        decode_dynamic(empty + b'x', element)

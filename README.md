@@ -315,3 +315,13 @@ Se la lettura locale riesce e Phoebus ancora non vede le PV, eseguire lo stesso
 probe da Windows con `--address <IPv4-WSL>`. Un errore anche da Windows indica
 un problema di raggiungibilita/interfaccia/porta; una lettura riuscita indirizza
 la diagnosi alle preferenze Phoebus e alle macro P/R del display.
+
+### Dataset con elenco DAC vuoto
+
+Un elenco DAC di lunghezza zero viene accettato se ADC, digitali e resto del
+pacchetto sono validi. Le letture disponibili continuano ad aggiornarsi e la
+connessione resta attiva. I readback DAC e `_Raw` mancanti sono NaN con allarme
+READ/INVALID; `DataQuality` e `InvalidCount` segnalano i valori non disponibili.
+I setpoint `_SP` mantengono il valore precedente e i comandi restano utilizzabili.
+Al ritorno dei DAC le riletture riprendono automaticamente. Conteggi parziali
+inattesi e pacchetti corrotti continuano a essere rifiutati.
